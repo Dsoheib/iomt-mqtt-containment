@@ -1,0 +1,84 @@
+% JMS version (sans-serif, patterns). Figure 1: overview in four planes. Compile: tectonic figures/fig0-architecture.tex
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[scaled]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usetikzlibrary{arrows.meta,backgrounds,calc}
+\begin{document}
+\begin{tikzpicture}[
+  font=\footnotesize,
+  >={Stealth[length=2.1mm]},
+  box/.style={draw, rounded corners=2pt, align=center, inner sep=3pt, fill=white},
+  plane/.style={draw=gray!60, rounded corners=4pt, fill=#1},
+  ptitle/.style={font=\small\bfseries, anchor=north west, text=black!75},
+  st/.style={draw, circle, minimum size=13mm, align=center, inner sep=1pt},
+  lab/.style={font=\footnotesize\itshape, align=center},
+  msg/.style={->, thick},
+  floor/.style={->, line width=1.6pt, draw=blue!70!black},
+  evid/.style={->, thick, dash dot, draw=orange!85!black},
+  ctrl/.style={->, thick, dash dot dot, draw=red!70!black},
+  conf/.style={->, thick, dashed},
+  assure/.style={->, thick, dotted},
+]
+% planes
+\begin{scope}[on background layer]
+\draw[plane=gray!5]   (0,0.6)   rectangle (3.7,-7.7);
+\draw[plane=blue!3]   (4.0,0.6) rectangle (14.7,-3.95);
+\draw[plane=red!3]    (4.0,-4.25) rectangle (14.7,-7.7);
+\draw[plane=green!4]  (15.0,0.6) rectangle (18.7,-7.7);
+\end{scope}
+\node[ptitle] at (0.1,0.55)  {(a) Offline configuration};
+\node[ptitle] at (4.1,0.55)  {(b) Runtime MQTT data plane};
+\node[ptitle] at (4.1,-4.3)  {(c) Detection and containment};
+\node[ptitle] at (15.1,0.55) {(d) Assurance};
+
+% (a) offline
+\node[box, text width=31mm] (cap) at (1.85,-1.0) {Seven-day capture\\90 clients, 3 netem profiles};
+\node[box, text width=31mm] (min) at (1.85,-2.9) {Envelope miner\\train clients 0--6,\\offsets $[0, 345600)$\,s};
+\node[box, text width=31mm, fill=yellow!12] (envp) at (1.85,-5.0) {\textbf{Frozen envelope}\\topics, QoS, interval $T$,\\gap bounds, alarm allowance\\(hashed before scoring)};
+\draw[conf] (cap) -- (min);
+\draw[conf] (min) -- (envp);
+
+% (b) runtime
+\node[box, text width=29mm] (dev) at (5.75,-1.25) {\textbf{Machine identities}\\cardiac (QoS 2, 2.0\,s)\\dispenser (QoS 1, 31.8\,s)\\air (QoS 0, 33.6\,s)};
+\node[box, fill=gray!12, text width=9mm] (net) at (8.05,-1.25) {netem\\profile};
+\node[box, text width=31mm] (brk) at (10.55,-1.25) {\textbf{Mosquitto 2.0.22 + plugin}\\authenticate identity;\\stamp \texttt{trust=broker},\\\texttt{source=}\textit{id}};
+\node[box, text width=31mm, fill=yellow!12] (eng) at (10.55,-3.15) {\textbf{Envelope engine}\\topic, QoS, order, gap,\\cycle accountant, catch-up};
+\node[box, text width=15mm] (sub) at (13.65,-1.25) {Clinical\\subscriber\\and logger};
+\draw[msg] (dev) -- (net);
+\draw[msg] (net) -- (brk);
+\draw[msg] (brk) -- (eng);
+\draw[floor] (eng.east) -| node[lab, pos=0.32, below] {floor always\\delivered} (sub.south);
+
+% offline -> runtime configuration
+\draw[conf] (envp.east) -- (3.85,-5.0) |- node[lab, pos=0.62, above] {configures} (eng.west);
+
+% (c) containment
+\node[box, text width=31mm, fill=orange!14] (cnt) at (10.55,-5.05) {\textbf{Evidence counter}\\3 events in any 600\,s};
+\draw[evid] (eng) -- node[lab, right] {deviation\\= evidence} (cnt);
+\node[st, fill=white] (nrm) at (5.2,-6.65) {Normal};
+\node[st, fill=red!12] (sus) at (7.75,-6.65) {Suspect};
+\draw[ctrl] (nrm.15) -- node[lab, above] {3rd event} (sus.165);
+\draw[ctrl, <-] (nrm.-15) -- node[lab, below] {operator clear} (sus.-165);
+\draw[evid] (cnt.west) -| (sus.north);
+\node[box, text width=31mm, fill=red!8] (act) at (12.2,-6.65) {\textbf{On suspect}\\kick live session;\\clear retained commands;\\deny command reads};
+\draw[ctrl] (sus) -- (act);
+\node[lab, align=left, anchor=west] at (4.15,-5.4) {alarms past allowance:\\flag only, not evidence\\silence: notice only};
+
+% (d) assurance
+\node[box, text width=31mm] (tla) at (16.85,-5.4) {\textbf{TLA+ model, TLC}\\stamp, read check,\\evidence counter, silence\\14,655,488 states, no violation;\\8 weakened-rule\\checks caught};
+\node[box, text width=31mm] (evl) at (16.85,-1.6) {\textbf{Evaluation}\\held-out flags (H2),\\false restriction (H5),\\plugin latency (H7),\\containment delay};
+\draw[assure] (tla.west) -- ++(-0.5,0) |- (act.east);
+\draw[assure] (sub.east) -- (evl.west |- sub.east);
+
+% legend
+\begin{scope}[shift={(0.2,-8.2)}]
+\draw[msg]   (0,0) -- (0.7,0) node[right, font=\footnotesize] {MQTT messages};
+\draw[floor] (3.2,0) -- (3.9,0) node[right, font=\footnotesize] {clinical floor};
+\draw[evid]  (6.3,0) -- (7.0,0) node[right, font=\footnotesize] {evidence};
+\draw[ctrl]  (8.8,0) -- (9.5,0) node[right, font=\footnotesize] {containment control};
+\draw[conf]  (12.3,0) -- (13.0,0) node[right, font=\footnotesize] {configuration};
+\draw[assure](15.0,0) -- (15.7,0) node[right, font=\footnotesize] {verification / evaluation};
+\end{scope}
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,53 @@
+# Solo stack only. Thirty minutes. Nagle off on the client and on this broker.
+# Not the seven-day run. The declared delay string is unchanged.
+services:
+  broker-solo:
+    image: eclipse-mosquitto:2.0.22
+    restart: "no"
+    container_name: cap-solo-broker
+    networks: [solo]
+    volumes:
+      - ./mosquitto-nodelay.conf:/mosquitto/config/mosquitto.conf:ro
+      - solo-data:/mosquitto/data
+      - ./logs/solo:/mosquitto/log
+
+  logger-solo:
+    build: .
+    restart: "no"
+    container_name: cap-solo-logger
+    entrypoint: ["python", "/app/logger.py"]
+    networks: [solo]
+    environment:
+      STACK: solo
+      BROKER: broker-solo
+    volumes:
+      - ./logs/solo:/logs
+      - ./run_start:/run/run_start:ro
+    depends_on: [broker-solo]
+
+  cardiac-solo:
+    build: .
+    restart: "no"
+    cap_add: [NET_ADMIN]
+    env_file: [devices.env]
+    container_name: cap-solo-cardiac
+    networks: [solo]
+    environment:
+      STACK: solo
+      DEVICE: cardiac
+      BROKER: broker-solo
+      NETEM: delay 30ms 10ms distribution normal
+      BLACKOUTS: "0"
+      QDISC: "on"
+      CLIENTS: "1"
+      TCP_NODELAY: "1"
+    volumes:
+      - ./logs/solo:/logs
+      - ./run_start:/run/run_start:ro
+    depends_on: [broker-solo, logger-solo]
+
+networks:
+  solo:
+
+volumes:
+  solo-data:

@@ -1,0 +1,27 @@
+{
+  "profile": "typical",
+  "case": "abuse",
+  "plugin": true,
+  "kick": true,
+  "netem": "loopback both directions; paper says so",
+  "clock": "monotonic",
+  "repeats": 1,
+  "count_median": 0,
+  "count_max": 0,
+  "delay_median_s": 0.0,
+  "delay_max_s": 0.0,
+  "rows": [
+    {
+      "count": 0,
+      "delay_s": 0.0,
+      "t0_mono": 1582720.259593064,
+      "pending_at_release": 0,
+      "pending_before_t0": null,
+      "plugin": true,
+      "kick": true,
+      "kick_line": "1793636788.247 ESCALATE id=cardiac-28 n=3",
+      "will_seen": null,
+      "reconnect_extra": null
+    }
+  ]
+}

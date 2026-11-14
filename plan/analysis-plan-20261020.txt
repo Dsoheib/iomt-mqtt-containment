@@ -1,0 +1,2016 @@
+Analysis plan, frozen 20 October 2026.
+H1 amended 21 October 2026, still before any reading of the seven-day logs.
+The first H1 was envelope rate / 10 per second. Cardiac is 1.5/s by script,
+so that ratio is about 15% before a log is read. It measured the 10, not
+the envelope. The 10/s rule stays as a table row. It is not the H1 test.
+
+Written before any reading of the seven-day logs. The capture that started
+19 October 2026 09:08:34 UTC is still recording. This file does not use it.
+Nothing here changes netem, keepalive, or the blackout lengths.
+
+The pilot may be used to debug the miner. It may not be used to move a
+number in this file. If a number has to change, the change is dated here
+before the seven-day logs are scored.
+
+1. Where the work runs
+
+The capture PC is left alone until 26 October 2026 09:08:34 UTC (09:08 local
+that morning; the UK clock goes back on 25 October). lag_report.py now and
+then, and sudo python3 check_hour.py at most once a day.
+No mining, no Zhang download, and no full-log copy through /mnt/c while the
+containers are up. A heavy read on that VM is what slowed hour 26 of the pilot.
+
+2. Which logs are which
+
+Pilot, for debugging the miner only:
+  logs-archive-20261019-100830, hours 0 to 24 of the 18 October run.
+  Origin wall clock 1792284203.293224. The monotonic origin is the second
+  line of that run's own run_start, recovered from the archive, not from the
+  file now at ~/envelope-capture/run_start.
+  Hours 25 and 26 of that run are excluded.
+  A violation rate on the pilot is not H2.
+
+Evaluation, scored only after this file is frozen:
+  the run whose run_start wall line is 1792400914.318682
+  and whose monotonic line is 299276.152731.
+  H1 and H2 are claimed on the typical profile. Light and degraded are the
+  grid: a break only there is a boundary, not a retune.
+
+3. Splits
+
+Client index is not a ward. Air is Respiratory and the other two types are
+Cardiac in devices.env, so this capture cannot test "unseen wards". H2 is
+reported as a client hold-out and a time hold-out. That limit stays in the paper.
+
+Seven-day split, on the monotonic clock in the logs (send_mono minus
+299276.152731). Not wall clock. The VM clock has run fast before.
+
+  train:  client index 0 to 6, and offset in [0, 345600)       seconds
+  gap:    unused,              offset in [345600, 388800)     12 hours
+  test:   client index 0 to 9, offset in [388800, 604800)
+
+Three rates, all reported, typical first:
+  V_client  clients 7 to 9 inside the train window
+  V_time    clients 0 to 6 inside the test window
+  V_both    clients 7 to 9 inside the test window
+H2 is V_both on typical. The working bar is under 1 in 10,000.
+It is refuted if the rate stays above 1 in 1,000.
+Light and degraded get the same three rates and are not used to move the bar.
+
+Pilot split, because the pilot is only 25 hours: clients 0 to 6 train,
+clients 7 to 9 test, hours 0 to 24. No time split.
+
+4. Already excluded, from the pre-registration
+
+The minute-30 episode and the minute-40 isolated alarm are a test artefact.
+They are not used to set bounds, and they are not counted as violations.
+Later random alarms stay in the trace.
+Blackout commands stay in the trace.
+Declared blackout windows are not used to set the periodic min and max gap.
+The same windows as check_hour.py: short from 120 s every 3 h, span 60 s;
+long from 900 s every 12 h, span 160 s.
+
+5. What one envelope is
+
+One rule per device type, mined on typical train clients only.
+The same rule is applied to light and degraded.
+
+  topics the type publishes, and the cycle order of the three vital topics
+  publish QoS, which is the declared QoS, not a quantile
+  a token bucket: sustained rate and burst, from the train gaps
+  minimum and maximum gap on the first topic of the cycle only
+  an event allowance, separate from that bucket, for alarms and for the
+  publishes that follow a reconnect
+
+Alarms are not part of the vital cycle. Within-cycle spacing is about 40 ms
+at the sender and is not the periodic gap.
+
+Subscriber-side delay is a second table, per QoS and per topic position.
+It was fitted on the stack studies (quiet hour, netem off, Nagle off) and
+is labelled exploratory. It is fixed here so the seven-day scoring does not
+treat Nagle, or the second QoS 2 crossing, as a violation. It is not refit
+on the seven-day logs.
+
+6. How the numbers are taken
+
+From train clients, first-topic gaps outside the blackout windows:
+  sustained rate = 1 / median gap
+  minimum gap    = 0.001 quantile
+  maximum gap    = 0.999 quantile
+  burst          = most publishes by that client in any 10 s window,
+                   periodic topics only
+
+Event allowance, from the declared schedule, not from a quantile of the logs:
+  cardiac episode: 8 alarms, 2 s apart
+  dispenser and air episode: 4 alarms, 5 s apart
+  isolated alarms at the declared mean gaps
+  after a reconnect, the publishes the client had held for QoS 1 and QoS 2
+
+QoS 0 has no catch-up. A QoS 0 hole is not a violation of the periodic rule
+when it falls in a declared blackout or within one publish interval before
+a disconnect.
+
+7. What H1 is compared with
+
+H1 is per action class, on the typical profile:
+  capacity of the envelope
+  divided by
+  capacity of the tightest uniform per-client rate limit that blocks no
+  more legitimate training traffic than the envelope does.
+
+Working bar: under 20% for cardiac, on each class in section 8 except
+in-rhythm telemetry. Refuted if the ratio is above 50% for most device types.
+The rate is chosen on the training clients only. It is not refit on the
+test window, and not refit after the seven-day score.
+
+Uniform rate limit:
+  one token bucket per client
+  every publish topic in devices.env shares it
+  burst fixed at 30
+  r is the smallest rate whose fraction of legitimate training publishes
+  blocked is at most the envelope's fraction on those same publishes
+
+Capacity of a class: the most messages of that class per hour an attacker
+can have accepted, sending only that class, knowing the rule.
+A bucket loose enough for cardiac's vitals also accepts about 5,400 alarm
+publishes an hour if the attacker spends the whole bucket on alarms.
+The envelope's alarm capacity is the event allowance. That gap is what H1
+measures. It depends on how rare legitimate alarms are.
+
+In-rhythm telemetry is reported beside H1 and is not part of the 20% bar.
+Any rule that passes legitimate cardiac traffic allows about 1.5 vital
+publishes per second, so that ratio sits near 1.
+
+Static ABAC, a table row, not the H1 denominator:
+  publish or subscribe
+  any topic pattern in devices.env, all three types
+  QoS 0, 1, or 2
+  sustained 10 publishes per second, burst 30
+  10/s is an administrative ceiling, not a quantile
+
+ACL row: the client's own declared topics, plus the matched rate r above.
+Zhang row: the same permits as the static ABAC row. A detector may advise
+and must not change permit or deny, so its permitted capacity equals that row.
+MQTT-ZT is that static row: per-request permit or deny, no detector,
+no trust score, no revocation of a subscription already granted.
+
+8. Action classes
+
+Counts of what a permitted identity can still do. Weights are for a summary
+plot only. Until M. Sabri says otherwise, each class has weight 1.
+  actuation:            publish on a command topic
+  false alarm:          publish on an alarm topic
+  out-of-rhythm vital:  a vital publish that breaks the min gap, the max
+                        gap, or the cycle order
+  in-rhythm vital:      a vital publish inside those bounds
+  disclosure:           subscribe to a vital, status, or alarm topic
+
+H1's 20% bar covers actuation, false alarm, out-of-rhythm vital, and
+disclosure. In-rhythm vital is the column next to it.
+A plausible false vital on the right topic at the normal rate stays inside
+the envelope. It is out of scope. These counts are not clinical harm.
+
+9. What is still waiting on M. Sabri
+
+The bars in H1 (20% of the matched rate limit, per class, refuted above
+50% for most types), H2 (1/10,000, refuted above 1/1,000), H7 (added
+median publish latency under 5 ms), and H8 (no alarm and no floor message
+blocked) are working targets. They are not moved after he answers.
+H7 is not the 20-79 ms MQTT-ZT figure.
+
+10. Miner
+
+The miner implements sections 3 to 7. It reads logs one line at a time.
+On the pilot it prints V for clients 7 to 9 and stops. That run debugs
+the program. It does not edit this file.
+The seven-day score is the same program, unchanged, after 26 October.
+
+11. Decisions, 21 October 2026
+
+Written before any reading of the seven-day logs. Where this section and
+sections 6, 7 or 9 disagree, this section holds. Section 9 is closed: the
+thresholds below are decided here and are not waiting on anyone. A later
+change by a co-author is dated in this file like any other.
+
+11.1 Direction and venue
+  The central idea stays: bound the residual action of a machine identity
+  on MQTT, not classify attack against normal.
+  Target: Computers & Security for the core paper. IEEE Internet of Things
+  Journal if it is refused. TIFS or TDSC only if the trade-off theorem (C2)
+  is proved and a trace we did not generate is added. Neither is planned.
+
+11.2 Clinical floor without a clinical reviewer
+  No clinical contact is assumed. The floor and the alarm classes follow a
+  published standard instead: IEC 60601-1-8 (alarm systems in medical
+  electrical equipment) for alarm priorities. The floor is: every vital
+  topic and every alarm topic of the device, in every state.
+  The paper says that no clinician reviewed it.
+
+11.3 Envelope bounds (replaces the quantiles in section 6)
+  The 0.001 and 0.999 quantiles would flag 2 in 1,000 training gaps by
+  definition, which refutes H2 on its own terms. They are dropped.
+  Gaps are measured on the logger's recv_mono. The broker's enforcement
+  point sees a PUBLISH after one netem crossing; for QoS 2 the logger sees
+  it after the PUBREL, a second crossing. recv_mono therefore overstates
+  the jitter the enforcement point sees, and H2 is measured conservatively.
+    minimum gap = smallest training first-topic gap  - 0.10 x interval
+    maximum gap = largest training first-topic gap   + 0.10 x interval
+    both outside the declared blackout windows, as before
+  The margin 0.10 x interval is fixed here. The pilot may not move it.
+  The miner also reports the whole curve of margin (0 to 0.30 x interval)
+  against V on the training clients. H2 is scored only at 0.10.
+
+11.4 H1 (replaces section 7's denominator)
+  Denominator: the ACL row. The client's own declared topics, plus one
+  token bucket per client with rate r and burst b.
+  (r, b) is the pair with the smallest attacker capacity whose fraction of
+  legitimate training publishes blocked is at most the envelope's fraction
+  on those same publishes. b is tuned with r. It is not fixed at 30.
+  Scored classes: false alarm and out-of-rhythm vital.
+  Actuation and disclosure are already closed by the topic ACL for a device
+  identity. They are reported as "closed by the ACL", not as a ratio.
+  In-rhythm vital is reported beside H1 (ratio near 1).
+  Holds if the ratio is under 20% on both scored classes for cardiac.
+  Refuted if the ratio is above 50% on both scored classes for at least
+  two of the three device types.
+  The static ABAC row (any topic, 10/s, burst 30) stays in the table only.
+
+11.5 H2
+  V_both on typical, at margin 0.10.
+  Holds if V_both is under 1 in 10,000.
+  Refuted if V_both is above 1 in 1,000.
+  In between: partial, reported as such.
+  Interval: block bootstrap over client-days, 2,000 resamples, 95%.
+  Counted unit: one publish outside the envelope. Publishes covered by the
+  event allowance are not violations; the allowance's own use is reported.
+
+11.6 H7
+  Added latency per publish, measured in the Mosquitto plugin with all 90
+  clients connected: median under 5 ms and p99 under 20 ms.
+  Refuted if the median is 5 ms or more.
+
+11.7 H8
+  During the alarm episodes, the isolated alarms, every short stall, every
+  long blackout and the catch-up after each reconnect: zero alarm and zero
+  floor message blocked, on all three profiles. One blocked message refutes
+  H8. There is no partial result for H8.
+
+11.8 Weights
+  All action classes have weight 1 in summary plots. Every claim is per class.
+
+11.9 Decisions after reviewing the first miner, 21 October 2026
+  Still before any reading of the seven-day logs or the pilot.
+
+  a. Out-of-rhythm vital is replaced by "excess vital", defined without
+     reference to the envelope (the old class was 0 by construction):
+       the most vital publishes per hour an attacker who knows the rule can
+       have accepted, minus the device's legitimate mean vital rate per hour.
+     Envelope:  min(n_topics x 3600 / g_min, vital_rate x 3600 + vital_burst)
+                minus legitimate rate x 3600
+     Baseline:  r x 3600 + b minus legitimate rate x 3600,
+                where the attacker sends vitals only
+     H1 scores false alarm and excess vital. Both can now fail.
+
+  b. The H1 baseline is the one section 5.2 of PAPER_PLAN.md promised:
+     the client's own topics plus one uniform per-client token bucket,
+     shared by all its topics, as brokers offer it. (r, b) matched as in 11.4.
+     A per-topic bucket per client is reported beside it as a stronger
+     baseline. It is not part of the H1 bar, and the paper says that a
+     per-topic limit closes much of the false-alarm gap if that is what
+     the numbers show.
+
+  c. The baseline gets the same exemptions as the envelope, or the
+     comparison is unfair:
+       the minute-30 and minute-40 artefact alarms are excluded from both;
+       after a blackout or a disconnect, QoS 1 and QoS 2 catch-up is charged
+       to neither bucket until a first-topic gap inside the bounds returns.
+
+  d. vital_burst is the most vital publishes in any 10 s window outside the
+     declared blackout windows and outside catch-up. A catch-up burst
+     after a 70 s blackout must not set the envelope's burst.
+
+  e. Across a blackout or a disconnect, for every QoS:
+       the gap bound is not checked on the gap that spans it;
+       the cycle order is resynchronised on the first vital after it.
+     QoS 0 messages lost there are holes, not violations, as the
+     pre-registration already says.
+     The outage test runs on every vital, not only on the first topic.
+
+  f. Pilot monotonic origin: the first "loss 100%" mono in
+     logs-archive-20261019-100830/typical/netem-cardiac.log minus 120 s.
+     That deadline is checked to 1 s by check_hour.py. The earliest client
+     event is not the origin: clients start seconds after run_start.
+
+  g. The miner's tests must include: a QoS 0 hole across a blackout is not a
+     violation; a catch-up burst does not set vital_burst; the baseline is
+     not charged for catch-up; excess vital is above 0 for both rules on a
+     synthetic trace with jitter.
+
+11.10 After the pilot debug run, 23 October 2026
+  The pilot was scored once to debug the miner (origin 176700.725621,
+  hours 0-24, hold-out clients 7-9 over the same hours). It moved no number.
+
+  a. The 10 s burst window in section 6 stays. On the pilot it gives the
+     cardiac envelope a burst of 16 and an excess-vital ratio of about 1.17
+     against the matched bucket, whose burst is optimised on training.
+     Changing the window now would be a change made after seeing H1 on the
+     pilot. The pre-registered H1 is scored with the 10 s window.
+     A second analysis, labelled exploratory in the paper, gives the
+     envelope's bucket the same optimised burst search as the baseline.
+     Its number does not decide H1.
+
+  b. The per-topic alarm bucket closed most of the false-alarm gap on the
+     pilot (ratios 0.67 to 0.81). If the seven-day logs show the same, the
+     paper states that the envelope's false-alarm advantage over a
+     per-topic rate limit is small, and that C1 alone is not the claim.
+
+  c. Before the seven-day score, the miner prints every hold-out violation
+     by reason (gap below, gap above, order, QoS, vital bucket, alarm
+     bucket, unknown topic), with the client and the distance to the nearest
+     declared outage. This is a debug output and does not change a rule.
+     A violation found to come from a bug in the miner is fixed and dated
+     here before 26 October. A violation that comes from the traffic stays.
+
+11.11 Decisions after the violation breakdown, 23 October 2026
+  Still before any reading of the seven-day logs. These three change rules.
+  They were found on the pilot and are reported in the paper as such.
+  A pilot may fix rules that contradict each other or the mechanism on
+  legitimate traffic. It may not tune a rule toward an H1 or H2 number.
+
+  a. Alarms are never refused. Alarms are in the clinical floor (11.2),
+     and a refused alarm refutes H8. The allowance therefore does not deny:
+     an alarm beyond the allowance is delivered, flagged as outside the
+     envelope, and counted as evidence for the security state.
+       H1 false-alarm class: the most false alarms per hour an attacker can
+       have delivered without a flag.
+       H2: a flagged legitimate alarm counts as outside the envelope, and
+       is also reported on its own line as the flagged-alarm rate.
+     This is the safety-security tension the paper must state: under a
+     clinical floor, false-alarm injection cannot be bounded by denial,
+     only flagged.
+
+  b. The vital bucket rule in section 6 and 11.10a is replaced.
+     The 10 s window gives slow devices a burst of exactly one cycle, so a
+     legal cycle slightly shorter than the median is refused: 43 training
+     dispenser publishes on the pilot. Two envelope rules contradicted each
+     other on traffic the gap bounds accept.
+       rate  = legitimate mean vital rate (n_topics / mean gap)
+       burst = the smallest burst with zero refusals on the training clients,
+               outside declared outages and catch-up, on the same grid as
+               the baseline's burst search
+     The baseline is matched as before. Neither rule now refuses training
+     traffic, so the comparison is symmetric.
+     H1 is reported under both bucket rules. This rule decides.
+
+  c. Catch-up applies to every QoS. After a short stall the connection
+     survives, and TCP delivers the QoS 0 publishes it held in one bunch.
+     "QoS 0 has no catch-up" was wrong for that case. After any declared
+     outage or disconnect, no publish of any QoS is charged to either
+     bucket until a first-topic gap inside the bounds returns. QoS 0 lost
+     when the connection drops are holes, as before.
+
+  The code is frozen on 25 October 2026 after a pilot rerun under 11.11.
+  The seven-day logs are scored once after 26 October 09:08:34 UTC.
+
+11.12 Before the freeze, 24 October 2026
+  a. The alarm allowance stays as implemented: refill at the declared mean
+     alarm rate, burst one episode. It is not resized after the pilot.
+     The pilot shows why it flags: alarms are a random process, and a
+     bucket refilled at the mean rate overflows whenever two random
+     episodes fall close together (air-7: four episodes in 25 hours).
+     The miner also prints, as an exploratory curve, the flagged-alarm rate
+     and the false-alarm capacity for a burst of 1, 2, 3 and 4 episodes.
+     That curve is the alarm-class trade-off. It does not decide H1 or H2.
+  b. Required in the frozen code, because the seven-day score uses it:
+       the time split of section 3 (V_client, V_time, V_both);
+       the static ABAC and Zhang rows, computed from their written rules.
+     The attacker simulators may come after 26 October: they compute
+     capacity from the frozen envelopes and read no new log.
+  c. At the freeze, the SHA-256 of envelope_rules.py, envelope_mine.py and
+     envelope_mine_test.py is written here, with the date. The seven-day
+     score is run only by files with those hashes.
+
+     Frozen 25 October 2026, after envelope_mine_test.py passed and the
+     pilot hours 0-24 were written to pilot-20261018-final.txt.
+     Typical V_client: cardiac 3/405024 flagged alarms, dispenser 0/25478,
+     air 15/24055 flagged alarms. Cardiac excess vital ratio 0.2580.
+     These three files are not edited after this line.
+
+     56665e65707d406716ff306672382be214f64f2d04ce8c5e4f0f25ac5946dc0a  envelope_rules.py
+     7bc4c213e815396222bd262cbc40c088e0dc66d02e2ecb847a52bfc15b655530  envelope_mine.py
+     487f5cc4d392bd2e63cb9ed59569a311c7a39571fbe3344efc5004d699d4f28f  envelope_mine_test.py
+
+11.13 Stop and score, 24 October 2026
+  The test window ends at 604800 s on the capture VM's monotonic clock,
+  not at 26 October 09:08 UTC. That clock has run fast (about 2% on the
+  pilot, and within 2-5% on this run). It should pass 604800 before
+  09:08 UTC. Confirm it. Do not assume it.
+  On the capture PC, at 09:08 local or later:
+    cd ~/envelope-capture
+    python3 -c "import time; print(time.monotonic() - 299276.152731)"
+  The printed number must be at least 604800. If it is lower, wait and
+  print it again. Then, once: sudo python3 check_hour.py.
+  Stop with: docker compose stop
+  Do not use docker compose down -v. Do not run start_hour.sh.
+  Archive, low priority. run_start belongs in this archive; it is this
+  run's own file:
+    nice -n 19 tar czf "$HOME/run7d-20261019.tar.gz" logs run_start preregistration.txt devices.env
+  On the Mac the unpack is a logs/ folder, not logs-archive-*. The miner
+  accepts that parent. Check the first line, "archive <path>", names the
+  logs directory, then let that one process finish. A missing
+  typical/recv.jsonl exits before any score.
+    python3 envelope_mine.py run7d-20261019 --from-hour 0 --to-hour 168
+  One score. Only if the three file hashes match 11.12c.
+  The attacker simulators are separate files. They import the frozen
+  rules, compute capacities from an envelope already fitted, and open
+  no log. They are not part of the three hashed files. 11.12b's "after
+  26 October" is when they are run on the seven-day envelopes. Writing
+  them before the freeze is allowed. The testbed section and the TLA+
+  specification are the same kind of work: they do not edit the three
+  files.
+
+11.14 Confirmation window, 26 October 2026
+  Written before the seven-day score is read. The capture is still running.
+  Days 8 to 10 are a confirmation window. The run continues to 864000 s
+  on its own clock, which is day 10, and then it stops for good. The
+  testbed is then used for the 90-client plugin run. 11.13's stop is
+  that later stop, not this snapshot.
+  The envelopes are the ones fitted on the same training window,
+  clients 0-6 in [0, 345600). They are not refitted. Held-out clients
+  7-9 are scored once on [604800, 864000), after the main result, and
+  not before this section. Clients 0-6 in that window are not a second
+  test. The seven-day score stays one pass of [0, 604800) by the frozen
+  miner. Lines written after 604800 s are outside that score.
+  The frozen miner's split constants are TRAIN_HI 345600, TEST_LO 388800
+  and TEST_HI 604800. It cannot score [604800, 864000). A separate
+  script imports the frozen modules and does that score. The three
+  frozen files are not edited. The script is hashed the moment it is
+  written, before it is ever run, and the hash is written under this
+  section. It has not been written yet.
+  The snapshot tar runs while the containers stay up. check_hour.py is
+  not run with it. A final QA record, if wanted, is a later run of
+  check_hour.py by itself. The tar includes the code. Exit code 1 means
+  a file grew while it was read. Exit code 2 is a real error.
+  That tar reads the logs while they are still being written, so it can
+  disturb timing. The confirmation score excludes every whole hour of
+  the run clock that the tar process overlaps. An hour is
+  [3600*k, 3600*(k+1)). The measured k, and the run-clock start and end
+  of the tar, are written here after the tar exits and before the
+  seven-day score is read.
+
+  Measured 26 October 2026, before the seven-day score was read.
+  The run clock at the check was 658498.101929768, past 604800.
+  A tar run as vbi started at 658513.772815853 and exited 2. It could
+  not read the three mosquitto.log files. That archive was deleted and
+  is not the snapshot. Its end clock was not printed. It had exited
+  before the next tar started.
+  The snapshot is the sudo tar. It started at 660647.908821573 and
+  ended at 660998.147629698, exit 1, file
+  /home/vbi/run7d-20261019.tar.gz, 3.2G, owner vbi. Exit 1 means a file
+  grew while it was read.
+  Those two tar processes overlap run-clock hours 182 and 183, which is
+  [655200, 662400). The confirmation score excludes that interval.
+  A later copy of the finished tar off this disk, if it falls in a
+  later hour, is added here before the seven-day score is read.
+
+11.14 Before the seven-day score, 27 October 2026
+  Written after the snapshot was unpacked and checked for coverage only.
+  No score, rate or count has been computed from the seven-day logs.
+
+  a. Coverage. The snapshot's recv.jsonl files end at 660705.7 s (degraded),
+     660821.3 s (typical) and 660937.3 s (light) after the monotonic origin
+     299276.152731. The test window [388800, 604800) is complete.
+
+  b. Provenance. The capture code inside the snapshot, as it ran on the
+     capture PC (the Mac copy of client.py has changed since):
+     d8cba4d0d2e199113438e524766a16074c9fc9a4e4746bbe87f040256ffc6513  client.py
+     035ac6200b34483808538d956f983f6966ac18901a46800fe21a107c7fc05fc1  logger.py
+     7636492cc9eb300f6074e9de714d6f7d74c7f60ffed48268c33debba6ff4cd48  clinical.py
+     be08261f5e947ce11d6759a90f5d4a939bf5c30c30975254137906765efbdb06  clock.py
+     3e28a977836cd2f4c3c2f9c45baa5f08e36edcce510abd74a433da56e4c3cdac  netem.py
+     180dbbca5f4b05b98594f2ddcc3262a1a9ad0ff40ef3aa95b075b50937199359  entrypoint.sh
+     aa5528b225680ecbca9cb374dee87777e60cf9f791cf3bed2c10d7c62542e118  Dockerfile
+     39a5003dc050fc37ea9f93c11248768cebcc68add9eccb249e37261220436a6b  docker-compose.yml
+     4d00600fc947f68a767064fbc6f869ebc7d70433fb460919a744895c4a4b434c  mosquitto.conf
+     b400f112cf072edad9e438cac957d2bd41da696236c00a5f0f1f2e9f1bbe88aa  devices.env
+
+  c. Confirmation window, if the capture keeps running.
+     Days 8 to 10, monotonic offsets [604800, 864000), or up to the stop if
+     earlier. Envelopes fitted exactly as for the seven-day score, on the
+     same training window. Scored on clients 7-9 (and 0-6 reported).
+     Excluded: one hour either side of each snapshot read. For this
+     snapshot that is [657105, 664538). A later snapshot gets the same rule.
+     The script imports the frozen modules unchanged. It is written, its
+     SHA-256 recorded here, and only then run, once.
+     The seven-day score decides H1 and H2. The confirmation window is
+     reported beside it and does not change that verdict.
+
+11.15 Seven-day score, 27 October 2026
+  One run of the frozen files (hashes as in 11.12c), 01:34:44 to 01:46:42 UTC,
+  exit 0, output run7d-score.txt (SHA-256 recorded in the line below).
+  Deviation: the miner took its origin from the netem log (299276.158540),
+  not from run_start (299276.152731). The split boundaries are therefore
+  5.8 ms later than section 3 states. The score was not rerun: a second run
+  would be a second scoring. The shift can move at most the publishes within
+  5.8 ms of 345600, 388800 and 604800 s.
+
+  H2, V_both, typical, margin 0.10 (holds < 1e-4, refuted > 1e-3):
+    cardiac    29 / 972088 = 3.0e-5   95% [3e-6, 6.4e-5]   holds
+    dispenser  31 / 61200  = 5.1e-4   95% [2.9e-4, 7.7e-4] partial
+    air         5 / 57756  = 8.7e-5   95% [0, 1.9e-4]      holds
+  Every hold-out violation on dispenser and air is a flagged alarm, which
+  was delivered. Cardiac has 27 flagged alarms and 2 gap violations.
+  No vital was refused on dispenser or air in any window.
+
+  H1, typical (holds: both classes under 20% for cardiac; refuted: both above
+  50% for at least two of three types):
+    cardiac    false alarm 0.0016   excess vital 0.2892
+    dispenser  false alarm 0.0120   excess vital 0.2765
+    air        false alarm 0.0126   excess vital 0.2489
+  H1 is not met (cardiac excess vital 0.289 > 0.20) and not refuted.
+  Reported as partial. The 10 s window gives cardiac 1.30 (not deciding).
+  Per-topic alarm bucket (not the bar): 0.74, 0.44, 0.49.
+
+  Grid, typical envelopes applied unchanged:
+    light: same counts as typical on all three types (the alarm schedule is
+      seeded identically across profiles; no vital violation).
+    degraded: cardiac V_both 1.32e-2 (gap below 6707, gap above 5985,
+      vital bucket 110, order 2); dispenser and air identical to typical.
+    The degraded boundary is the fast QoS 2 device only.
+  run7d-score.txt sha256 ed397bc254bee7c5ad62cd93847200019868d6d9f581905a365b00db1473e60b
+
+11.16 Stop, 27 October 2026
+  Written after the seven-day score. The capture stops now. It does not
+  continue to 864000 s. Section 11.14 of 27 October already allowed a stop
+  before day 10. The confirmation window is not scored, and it does not
+  change H1 or H2. The testbed is then used for the 90-client plugin run.
+  The attackers read the frozen envelopes. They do not need the testbed.
+  On the Mac, run7d-20261019.tar.gz was removed after the score. It was
+  3.1 GB. The unpacked folder remains. The capture PC keeps its own copy.
+
+  Correction to the light and degraded sentences in 11.15. Light is not
+  the same counts as typical. Held-out test window:
+    light cardiac 27 / 972088, all flagged alarms (typical was 29 / 972088,
+      of which 2 were gap violations)
+    light dispenser 31 / 61200, the same as typical
+    light air 5 / 57777 (typical was 5 / 57756)
+  No vital was refused on light. Degraded dispenser is 31 / 61200, the
+  same as typical. Degraded air is 5 / 57765, the same five flagged
+  alarms, not the same denominator. The degraded break remains cardiac
+  only, 12831 / 972088.
+  The H2 alarm curve, held-out clients, typical: cardiac is zero at 3
+  episodes, air is zero at 2, dispenser still has 4 flags at 4 episodes.
+
+11.17 C1′, 27 October 2026
+  Written after the seven-day score and before any day-8 message is read.
+  The stop in 11.16 is not carried out. The capture keeps running until
+  at least 864000 s on its own clock. If the containers were stopped,
+  resume them with docker compose start. Do not run start_hour.sh and
+  do not use docker compose down.
+
+  The seven-day H1 and H2 results stay the numbers in 11.15. C1′ is not
+  applied to that window. A second score of those logs would be fitted
+  to an answer that has already been seen.
+
+  C1′ is a new file. It does not edit envelope_rules.py, envelope_mine.py
+  or envelope_mine_test.py. It is tested on the pilot, then hashed, and
+  the hash is written here before the file is run on any log past 604800 s.
+  The pilot is not a result.
+
+  What C1′ keeps from the frozen envelope: margin 0.10, gap bounds fitted
+  on clients 0-6 in [0, 345600), the catch-up rule, and the rule that an
+  alarm or a vital is delivered. A flag is not a refusal.
+
+  1. Silence. The threshold is the maximum gap the envelope already has
+     for that device: the largest training first-topic gap plus
+     0.10 times the declared interval. No new constant is fitted.
+     When the time since the last floor publish exceeds that threshold,
+     C1′ raises one notice, "telemetry missing", for that identity.
+     A later floor publish clears it. Declared blackouts and catch-up
+     are not silence, in the scorer. In a deployment there is no declared
+     list. Silence still does not mark the identity suspect, does not
+     restrict it, and does not refuse the next vital, alarm, or command.
+     A 20 s stall and a device that suppresses its vitals look the same
+     from the broker. The notice is the clinical response. It is not a
+     security transition.
+     The TLA+ model gains one property: silence alone never restricts.
+     One mutation lets silence restrict. TLC must catch it. The 57248-state
+     run already recorded is not replaced.
+
+  2. Cycle accountant. This replaces the vital bucket inside C1′ only.
+     A cycle is the declared interval and the declared topic list
+     (2.0 s and three topics, 31.8 s and three, 33.6 s and three).
+     Those numbers are already in the frozen device table. They are not
+     refitted. In rhythm, at most one vital per declared topic is inside
+     the envelope per cycle. Catch-up is not charged, as in 11.11c.
+     A further vital in that cycle is delivered and flagged. The old
+     vital bucket remains the one that decided the seven-day H1.
+
+  3. Alarm allowance. The refill rate stays the declared mean. The burst
+     becomes two episodes, which is two times episode_n. Section 11.12a,
+     written before this score, says the one-episode bucket overflows
+     when two random episodes fall close together. Two episodes is that
+     rule. It is not read off the seven-day curve, and it is not the
+     four episodes at which the dispenser hold-out still had flags.
+     An alarm beyond the allowance is delivered and flagged, never refused.
+     The confirmation score also prints the curve for 1, 2, 3 and 4
+     episodes. Two episodes is the one that decides for C1′.
+
+  4. Per-profile fitting is exploratory only. It is not part of the C1′
+     comparison that decides anything. Gap bounds may be fitted again on
+     each profile's own training clients, same margin, same clients, same
+     training window. The primary comparison carries the typical bounds
+     unchanged, as the seven-day grid did. Degraded's cardiac failures
+     on the seven-day window have already been seen, so a per-profile fit
+     on that window is not a result.
+
+  Confirmation score, once, after 864000 s, on clients 7-9 in
+  [604800, 864000), excluding [657105, 664538) as already written in
+  11.14 of 27 October. A later snapshot excludes one hour either side of
+  its own read, and those bounds are written here before that snapshot
+  is scored. Both envelopes are scored by a script that imports the
+  frozen modules and the hashed C1′ file. The script is hashed when it
+  is written, before it is run. If C1′ does not beat C1, that is the
+  result.
+
+  What this does not change:
+    the seven-day score, the testbed section, and the recorded model run.
+  What it does change, when the confirmation score exists:
+    C2 is recomputed for C1′. The new curve is time until a silent device
+    is noticed, against how often a legitimate device is noticed while
+    it was only stalled. The attacker's vital capacity is recomputed
+    against the cycle accountant.
+    The plugin that is timed for H7 is the plugin that contains these
+    three rules. A timing run of the plugin without them is not H7.
+    One sentence in the related-work draft: a rate limit does not see
+    suppression. Silence is the notice above, and it does not restrict.
+
+11.18 C1' clarifications, 27 October 2026
+  Written before any C1' code and before any day-8 message is read.
+
+  a. Cycle accountant, exact rule. Per client and per declared topic, an
+     anchor time t_a is set at the first in-rhythm vital of that topic and
+     again at the first in-rhythm vital after every outage or catch-up.
+     A vital at time t is inside the envelope while
+         N(t_a, t) <= floor((t - t_a) / T) + 1
+     where N counts that topic's vitals in [t_a, t] including this one and
+     T is the declared interval. The slack is one vital per topic per
+     anchored stretch, fixed here, not fitted. It does not refill with
+     time: an attacker gains at most one extra vital per topic per
+     stretch, not per hour. Jitter that moves one arrival across a cycle
+     boundary stays inside because of that one.
+
+  b. Alarm allowance. Two episodes was chosen after the seven-day
+     allowance curve had been seen. The paper says so. The confirmation
+     window is its test, and the 1-4 episode curve is printed beside it.
+
+  c. "C1' beats C1" is defined now, on the confirmation window, typical,
+     held-out clients 7-9, for each device type:
+       better   if the excess-vital ratio against the matched baseline is
+                lower for C1' than for C1, and V (outside the envelope,
+                flags included) is not higher for C1' than for C1 by more
+                than 1 in 10,000;
+       worse    if the excess-vital ratio is not lower;
+       mixed    otherwise.
+     Silence is reported as its own result for both envelopes: C1 has no
+     silence rule, so the comparison is the time until a silent device is
+     noticed (C1': the threshold; C1: never) and the rate of notices on
+     legitimate devices during the window.
+     The verdict for each type is printed as better, worse or mixed. It is
+     not re-labelled after the run.
+
+  d. Origin. The confirmation script passes the run_start origin
+     (299276.152731) explicitly. The 5.8 ms deviation of 11.15 is not
+     repeated.
+
+  e. If the capture was stopped and resumed (11.17), each client restarted
+     with seq 1 and re-armed its alarm schedule from its seed: missed
+     vital slots are skipped, not replayed, and late alarms are dropped
+     (client.py, vital_loop and alarm_loop). The interval from the stop to
+     one hour after the resume is excluded from the confirmation window,
+     like a snapshot read, and its bounds are written here before scoring.
+
+11.18a amended, 27 October 2026, before any C1' code and before day 8.
+  The rule in 11.18a, N <= floor((t - t_a)/T) + 1, flags a legitimate vital
+  whenever its jitter is smaller than the anchor's: arrival k then has
+  floor = k - 1, bound k, count k + 1. That is about half of all arrivals.
+  A per-topic minimum gap (g_min) instead would let an attacker send at
+  g_min continuously: for cardiac 3 x (3600/1.651 - 1800), about 1140 extra
+  vitals per hour, against 4 per hour for the frozen bucket. Neither is used.
+  The rule is:
+      N(t_a, t) <= floor((t - t_a) / T) + 2
+  A legitimate arrival stays inside while its offset from the anchored
+  schedule differs from the anchor's by less than one interval T. The
+  sender keeps the monotonic schedule and does not drift; logger jitter is
+  at most a few hundred ms against T = 2.0, 31.8 and 33.6 s. The attacker's
+  long-run rate stays at the declared rate, plus a constant 2 extra vitals
+  per topic per anchored stretch. The slack does not refill.
+  The confirmation score reports separately, for each envelope and device
+  type: held-out flags, excess-vital capacity, and silence notices during
+  declared stalls. The verdict of 11.18c is printed beside them.
+
+  Capture, 27 October 2026. The operator confirmed the capture was still
+  running. No stop and no resume were reported, so 11.18e has no interval
+  to exclude. This was not a docker listing from the writing machine.
+
+  C1′ file, hashed after the pilot checks and before any day-8 message
+  is read. The frozen three files were not edited. Their hashes still
+  match 11.12c.
+  Pilot, typical, clients 7-9, outside declared outages and catch-up:
+  449083 vitals, 0 flagged by the cycle accountant.
+  Synthetic cardiac sender at g_min = 1.651 s for one hour: 2181 arrivals,
+  6 admitted. The cap floor(3600/2)+2 is 1802. The unchecked g_min excess
+  of three topics is 1141.5 per hour. The slack stayed 2.
+  f244865bfa77f26bbddb3764b4db5b0dcdac159a2d748e45f59a0edf790adbd8  envelope_c1p.py
+  Superseded the same day, before any confirmation-window data was read.
+  The replacement hash is at the end of the second amendment.
+
+11.18a, second amendment, 27 October 2026, before any day-8 message is read.
+  N counts admitted vitals only. Counting a flagged arrival latches the
+  counter: once N is over the bound, every later vital on that topic is
+  flagged until the next anchor. One duplicate is enough to do that.
+  The bound for the best attacker does not change. That attacker sends
+  at the declared rate and takes the slack of 2 once per anchored stretch,
+  under either count. A sender at g_min is admitted at the declared rate
+  plus that same slack; the rest are flagged. The slack does not refill.
+
+  Containers, 27 October 2026. The operator confirmed all 18 containers
+  are up. There is no gap in days 8-10. Nothing further is excluded
+  beyond the snapshot interval already in 11.14.
+
+  C1′ file, re-hashed after this amendment and before any day-8 message
+  is read. The frozen three files were not edited. Their hashes still
+  match 11.12c. The slack stayed 2.
+  Pilot, typical, clients 7-9, outside declared outages and catch-up:
+  449083 vitals, 0 flagged by the cycle accountant.
+  One duplicate on a stretch already sitting on the bound flags that
+  vital and no later vital.
+  Synthetic cardiac sender at g_min = 1.651 s, one anchored stretch,
+  elapsed 3599.180 s: 2181 arrivals, 1801 admitted, 380 flagged.
+  The cap floor(elapsed/T)+2 is 1801. The same stretch continued to
+  elapsed 7198.360 s admits 3601. The second hour adds 1800, the
+  declared rate, and not another slack. The unchecked g_min excess of
+  three topics, about 1141 an hour, is not admitted.
+  ce38dd1bd00003b08e3c8c8df0f25ec14cabc26ea3def760c9cd4d20b090322f  envelope_c1p.py
+
+11.19 Before the confirmation score, 27 October 2026.
+  Written before any day-8 message is read. The confirmation window
+  has not been scored. --confirmation has not been run.
+
+  a. Scorer. envelope_confirm.py imports the frozen modules,
+     envelope_c1p.py and attacker_capacity.py. With --confirmation it
+     passes origin 299276.152731, scores clients 7-9 on
+     [604800, 864000), and excludes [657105, 664538). A later snapshot
+     is another --exclude LO:HI, written here before the score.
+     Clients 0-6 are printed and do not decide. For each device and
+     each envelope it prints held-out flags, excess-vital capacity, and
+     silence notices during declared stalls, then the verdict of 11.18c.
+     Without --confirmation it refuses the seven-day archive and any
+     offset at or after 604800. It was tested on the pilot, typical,
+     hours 0-25. That run is not a result.
+     b659ae55381c3310f57cd68d732d0c4e1b5c6218415e56c959eee0b61084528b  envelope_confirm.py
+     328e41855148e4886968eab9f273103fe8fa950330092ff9df2ee8b3a947319d  attacker_capacity.py
+     The C1' hash is unchanged, ce38dd1b as above. The frozen three
+     files still match 11.12c.
+
+  b. Silence. Silence.tla is a separate TLC run. It does not replace
+     the 57248-state count.
+     Bug=none: 4 distinct states, depth 3, SilenceNeverRestricts holds.
+     Bug=silenceRestricts: violated at GoSilent, which sets notice and
+     suspect together.
+     a8d2d2d4bed91eea6ea107c87b440fbabfade7c53d078976e0eeace76825b62b  Silence.tla
+
+  c. Plugin. eval/contain.c runs the C1' rules on a floor publish. A
+     miss is logged and the publish is delivered. Silence logs
+     "telemetry missing" and does not mark the identity suspect.
+     Compiled for Mosquitto 2.0.22. On 127.0.0.1:19783 one cardiac
+     connection sent six vitals on one topic. All six were delivered.
+     The cycle accountant flagged from the third. After that connection
+     closed, one telemetry-missing notice was logged and nothing was
+     restricted. The broker was then stopped. This was not H7.
+     3a7cd3bee08aa3c7dcf4dd056976eeea377b238abe9c96b052be8467c4a2a3fa  contain.c
+
+  d. Attacker capacity. C1' admits floor(length/T)+2 vitals per topic
+     on each anchored stretch. One stretch of an hour admits 1801, and
+     a further hour of the same stretch adds 1800. The alarm capacity
+     is two episodes. The C1 vector is unchanged.
+
+  The second snapshot, the exclusion around it, and the one
+  confirmation score wait until the run clock passes 864000 s.
+
+11.20 Plugin checks and the silence model, 27 October 2026.
+  Written the same day as 11.19, after it. The confirmation window
+  has still not been scored.
+
+  a. Legitimate cardiac stream, on 127.0.0.1:19783. One connection,
+     cardiac-8, QoS 2, keepalive 600 s, the three declared topics in
+     order, one cycle every 2 s, for 90 cycles. The logger received
+     270 of 270. While the socket was open the plugin logged no flag
+     and no notice. After the socket closed, the tick logged one
+     telemetry-missing notice, 2.358 s later. That is the disconnect
+     path from 11.19c. Nothing was restricted.
+
+  b. Stall while connected. cardiac-9 published one cycle, kept the
+     socket open, and paused 5 s. The tick logged one telemetry-missing
+     notice during that pause, before the next publish and before the
+     disconnect. The next cycle was delivered. Its first topic was
+     flagged gap-above, because 5 s is outside [1.651, 2.359]. That
+     flag is the gap rule. It is not a restriction. A second 5 s pause,
+     still connected, logged one further telemetry-missing notice, so
+     the resume had cleared the first. Six publishes were delivered.
+     The log has no RESTRICT and no ACL DENY for this client.
+
+  c. H7, this Mac, this plugin, no netem. The broker was restarted
+     before the run, so the samples are only this run. Ninety device
+     clients, indices 0-29 of each type, stayed connected and published
+     at the declared interval and QoS for 60 s. Cardiac sent 90 each.
+     Dispenser and air sent 6 each. The plugin recorded 3060 samples,
+     one per floor publish. No floor flag. The median added time was
+     6000 ns, which is 0.006 ms. The 99th percentile was 43000 ns,
+     which is 0.043 ms. The envelope rules alone had a median of
+     2000 ns. The longest sample was 634000 ns, which is 0.634 ms.
+     No sample reached 5 ms. Section 11.6 holds on this run. The three
+     network profiles are a later measurement, on the capture machine,
+     after the capture stops.
+     One telemetry-missing notice was logged per client after that
+     client stopped publishing. Those notices sit outside the timed
+     interval. The broker was then stopped, so the plugin could write
+     the samples.
+     9402ba7f716ac5a326c7b32a069b48721118ae841742cf99dbc9b8bc170b0749  contain.c
+     c9260fbddc527287cb46bebb48c8d00b5aced9a0415d15670af99f69b42e19fa  eval/h7-20261027-ns.txt
+     The hash in 11.19c is the plugin before this timer. The timer
+     does not change an allow or a deny. Passwords for indices 10-29
+     were appended. The password file was not recreated.
+
+  d. Silence is now an action in Containment.tla, plus the property.
+     GoSilent raises the notice and leaves suspect unchanged. An
+     admitted vital clears the notice. The notice can be raised while
+     the client is up or down, so the same action is reachable after
+     Connect, Disconnect, Kick, and Takeover. The property says the
+     only step that marks an identity suspect is Restrict, and that
+     step does not change the notice.
+     This supersedes the sentences in 11.17 and 11.19b that left the
+     57248-state count as the one to cite. That count stays as history.
+     The count to cite is this run. Silence.tla is unchanged and
+     remains the unit check.
+     Same jar, same sha256, same checker as tlc-run.txt.
+     Bug=none: 228992 distinct states, depth 20, no violation of P1,
+     P2, P4, P5, Pqos2, P3stays, P3kick, P3live, P6, Ppresence, or
+     SilenceNeverRestricts. 2369145 states generated. TLC's fingerprint
+     estimate was 2.7E-8 optimistic and 4.3E-10 on the actual
+     fingerprints. That estimate is not a collision.
+     Log: tlc-out/Containment-notice.txt
+     The 57248-state log remains tlc-out/Containment.txt, copied to
+     tlc-out/Containment-57248.txt.
+     Seven mutations, each a counterexample:
+       keepMark, P5: Connect(a,1), Disconnect(a), Connect(a,1),
+         PublishVital(a, forged).
+       allowWill, P4: Connect(a,1), Disconnect(a), WillWrite(a).
+       skipRead, P2: Connect(a,1), Restrict(b), PublishCommand,
+         ReconnectDeliver.
+       skipRead, Pqos2 only: Connect(a,1), Restrict(b), PublishQos2,
+         Release.
+       admitAfter, P1: Connect(a,1), Restrict(a), PublishCommand, Flush.
+       noStamp, P4: Connect(a,1), PublishVital(a, forged).
+       silenceRestricts: the initial state, then GoSilent(a), which
+         sets notice and suspect together. Presence stays absent.
+     c812f6c0aed3a65fb0f3855e78665119797c63d4fc108a2d61b83066434e6255  Containment.tla
+
+  The second snapshot and the one confirmation score still wait until
+  the run clock passes 864000 s.
+
+11.21 End-to-end delay, 28 October 2026.
+  Section 11.6 is met by the in-plugin measurement in 11.20c: median
+  0.006 ms, 99th percentile 0.043 ms, 3060 samples, 90 clients. That
+  number stays. It is the time spent inside the plugin. It is not the
+  delay a subscriber sees.
+  After docker compose stop, and after the confirmation score, one
+  A/B run on the capture machine. Same network profile within a pair.
+  Same 90 clients. One hour with this plugin, one hour without it, on
+  each of typical, light, and degraded. The logger records one-way
+  delay. Report the median and the 99th percentile of that delay for
+  each profile, with the plugin and without it, and the difference.
+  The paper reports both: the in-plugin time from 11.20c, and this
+  end-to-end difference. The hour length and the three profiles are
+  fixed here, before either hour is run.
+  Order once the run clock passes 864000 s: the second snapshot, its
+  exclusion written here before the score, envelope_confirm.py
+  --confirmation --exclude once, docker compose stop, then this A/B.
+
+11.22 Order of the A/B run, 28 October 2026, before either hour is run.
+  Two sequential hours confound the plugin with whatever drifts on the
+  host over two hours. Each profile's two hours are therefore run as four
+  30-minute blocks in the order without, with, with, without. The first
+  2 minutes of each block are dropped (broker restart and reconnects).
+  The difference reported is (with blocks) minus (without blocks), median
+  and 99th percentile of the logger's one-way delay, each profile
+  separately. The interval is a bootstrap over 1-minute blocks.
+
+11.23 Escalation rule and H5, 29 October 2026
+  Written before any day-8 message is read. Until now Restrict was an
+  operator action. This section fixes the rule that turns C1' evidence into
+  the security state, and how its false restrictions are scored.
+
+  a. Evidence. Only control-plane deviations count:
+       a vital flagged by the cycle accountant;
+       a gap below or above the bounds, outside declared outages and catch-up;
+       a cycle-order violation; a QoS other than the declared one;
+       a publish on a topic outside the device's list;
+       a denied publish, subscribe or will (the ACL and the plugin's rules).
+     Not evidence: an alarm beyond the allowance (floor, flagged only), a
+     silence notice (11.17), a disconnect, a reconnect, a will.
+     Reason: on the seven-day hold-out almost all flags were legitimate
+     alarms. Counting them would restrict devices for having patients.
+
+  b. Rule. An identity becomes suspect when it accumulates k = 3 evidence
+     events within any W = 600 s. It then stays suspect until an operator
+     clears it. k and W are fixed here and are not fitted.
+
+  c. H5, false restriction. On legitimate traffic, the number of times an
+     identity would become suspect, per device-day.
+       holds    if at most 1 per 100 device-days on typical, clients 7-9,
+                confirmation window;
+       refuted  if above 1 per 10 device-days.
+     Light and degraded are reported with the typical envelope, as for H2.
+     The seven-day window is also reported, labelled as already seen.
+     Degraded cardiac had gap violations at about 1.3% on the seven-day
+     window, so this rule is expected to restrict legitimate cardiac clients
+     on degraded. That is reported as the degraded boundary.
+
+  d. Scoring. A new script reads the same events as envelope_confirm.py,
+     applies 11.23a and 11.23b, and counts transitions. It imports the frozen
+     modules and envelope_c1p.py unchanged. It is tested on the pilot, its
+     SHA-256 is written here, and it is run once with the confirmation score.
+
+  e. C2. The threshold-hugging attacker is defined by this rule: at most
+     k - 1 = 2 evidence events in any 600 s. Its capacity per class is
+     computed from the frozen envelopes and this rule, without reading logs.
+
+11.25 H5 scorer and the escalation model, 29 October 2026.
+  Written before any day-8 message is read. --confirmation has not
+  been run. The confirmation window has not been scored.
+
+  a. envelope_h5.py imports the frozen modules, envelope_c1p.py and
+     envelope_confirm.py. It does not edit them. One publish is one
+     evidence event. The reasons that count are cycle, gap below,
+     gap above, order, QoS, and unknown topic. A flagged alarm does
+     not count. A gap that crosses a declared outage or a disconnect
+     does not count, because the C1' walker treats it as catch-up.
+     The miner stores vitals and alarms only, so a denied publish,
+     subscribe or will is not in the events this script reads. That
+     count is zero on this capture for that reason.
+     k = 3 and W = 600 s. The identity stays suspect. The log has no
+     operator-clear event, so each identity contributes at most one
+     transition. The deciding rate is the pool of typical clients 7-9.
+     Device-days use the scored interval after exclusion holes are
+     removed. Blackouts stay in the denominator. Holds at or under
+     1 per 100 device-days. Refuted above 1 per 10. Between those
+     bars the script prints "between".
+     It was tested on the pilot, typical, light and degraded, hours
+     0-25. Clients 7-9 had 0 evidence events and 0 transitions,
+     9.375 device-days, which the bars call holds. That run is not
+     an H5 result. The degraded boundary in 11.23c is about the long
+     degraded capture, not these 25 hours.
+     ef4e1aa37436681b2f0affa08783e2621398aa1e249a1c6963267de80d632024  envelope_h5.py
+     The script is run once with the confirmation score, not before.
+
+  b. Containment.tla now has an evidence counter and an automatic
+     path. Evidence increments the counter, and only while it is
+     below 3. Escalate has the same effect as the operator's Restrict
+     and is enabled only when the count is already 3. Alarm and
+     GoSilent do not increment it. The model has no clock, so the
+     count does not expire. That is stronger than the 600 s window
+     in the scorer. Three evidence events leave Escalate enabled.
+     The measured plugin does not do this yet. admin/restrict is
+     still the only path that marks an identity on the broker. H5
+     is the rule applied to the log, not a count of live restrictions.
+     Same jar, same sha256, same checker as tlc-run.txt.
+     Bug=none: 14655488 distinct states, depth 29, no violation of
+     the previous properties or of AlarmsAndSilenceDoNotCount.
+     191443585 states generated. TLC's fingerprint estimate was
+     1.4E-4 optimistic and 5.1E-8 on the actual fingerprints. That
+     estimate is not a collision it reported.
+     Log: tlc-out/Containment-escalate.txt
+     The 228992-state run is this specification before the evidence
+     counter. The 57248-state run is the specification before GoSilent.
+     The count to cite is 14655488.
+     Eight mutations, each a counterexample. The first seven are the
+     traces already recorded, on this specification. The eighth,
+     alarmCounts, fails AlarmsAndSilenceDoNotCount at Alarm(a): the
+     notice stays down, alarmed(a) becomes true, and evidence(a)
+     becomes 1. Suspect stays false on that step. The property fails
+     because the alarm counted.
+     6e85e4e8943a751d0e3ded039f6ef8075855d94e9abeb2d3ae7db5c409e12ecb  Containment.tla
+
+11.26 Attacker capacities under the escalation rule, 29 October 2026.
+  No log is read. Section 11.23e.
+  The hugger stays at 2 evidence events in every 600 s, which is
+  12 evidence events an hour. Those publishes are delivered. They do
+  not make the identity suspect. Admitted vitals are not evidence, so
+  the hugger also keeps the C1' admitted rate. On one cardiac stretch
+  of 3599.180 s that is 1801 vitals per topic.
+  An alarm is not evidence. The allowance abuser does not become
+  suspect by exceeding the alarm bucket. Unflagged alarms stay at the
+  two-episode capacity.
+  The flooder becomes suspect at the third evidence event. A later
+  floor publish is still delivered. A command read is denied when the
+  source or the receiver is suspect. Actuation and disclosure stay
+  closed by the ACL for all three, at 0 per hour.
+  32394257e0301ccbf6ac2538bb45806d4c7f391a8d921046c81ea8ff977eba04  attacker_capacity.py
+  The previous hash, 328e4185, is the file before these three rows.
+  The C1 and C1' vectors in that file are unchanged.
+
+11.27 Amendment of 11.23c, 29 October 2026.
+  Written before any day-8 message is read. --confirmation has not
+  been run. This section replaces the deciding pool and the hold bar
+  in 11.23c, and the bars recorded in 11.25a. The evidence list, k = 3
+  and W = 600 s, are unchanged.
+
+  a. Why the old bar cannot hold. Clients 7-9 on typical are about 26
+     device-days on the confirmation window. Zero transitions in 26
+     device-days have a 95% upper bound of about 3/26 = 0.115 per
+     device-day, which is above 1 in 10. The data could say "not
+     refuted". They could not say "holds".
+
+  b. The pool that decides is every typical client: indices 0-9 of
+     cardiac, dispenser and air. That is 30 identities. Clients 0-6
+     in the confirmation window are a time hold-out. The envelope was
+     fitted on those devices over [0, 345600), and days 8-10 are
+     later. Clients 7-9 stay inside the pool, and the script also
+     prints them on their own line. That line does not decide. Light
+     and degraded are still reported with the typical envelope. The
+     seven-day window is still printed only under --confirmation,
+     labelled as already seen, and it does not decide.
+
+  c. The bound. The script prints a one-sided 95% Poisson upper bound
+     on every row, including the deciding line. Zero events use
+     -ln(0.05), the rule of three, not the integer 3. The same rule of
+     three is printed beside a non-zero count as well. The Poisson
+     upper for that count is the bound used when the count is not zero.
+       holds    if there are 0 transitions and the rule-of-three bound
+                is strictly below 1 per 10 device-days;
+       refuted  if the observed rate is above 1 per 10 device-days;
+       between  otherwise, including zero transitions whose bound does
+                not fall below 1 per 10.
+     The 1-per-100 hold is withdrawn. A bound near 0.034 does not show
+     that the rate is at most 0.01.
+
+  d. The denominator is computed, not taken from the sketch. The
+     confirmation window is [604800, 864000), which is 259200 s. The
+     exclusion already written here is [657105, 664538), which is
+     7433 s. Each identity is observed for 251767 s, which is 2.914
+     days. Thirty identities are 87.42 device-days. The sketch said
+     about 79 device-days and "8 or more", which is the same rate rule
+     applied to 79. This script does not store 79 or 8. On 87.42
+     device-days the rule of three is 0.034 per device-day, so zero
+     transitions holds. Eight transitions are 0.092 per device-day,
+     which is between. Nine or more are above 1 in 10, which is
+     refuted.
+
+  e. The pilot, hours 0-25, was run again after this change. It is not
+     an H5 result. The deciding line was 0 transitions in 31.2500
+     device-days, rule of three 0.095863, which the new bar calls
+     holds. That bound sits just under 1 in 10 because 25 hours is
+     short. Degraded cardiac on the same hours was 0 in 10.4167
+     device-days, rule of three 0.287590, which prints between.
+     ef4e1aa37436681b2f0affa08783e2621398aa1e249a1c6963267de80d632024
+     is the scorer from 11.25a, the clients 7-9 pool. It is not the
+     scorer to run.
+     7380c250382a9549fabdf072f9705272262d6679f9d81cdd088e7f6d25e0c0de  envelope_h5.py
+     Run this file once with the confirmation score, not before.
+
+11.24 Containment delay, 29 October 2026.
+  Written before the testbed run and before any day-8 message is read.
+  This section does not report a measurement. The run happens after
+  docker compose stop, after the confirmation score, and after the
+  plugin on the broker contains the escalation rule in 11.23a and
+  11.23b. The in-plugin timing of 11.20c was taken before that counter.
+  It is measured again with the counter in the plugin before this run
+  and before the A/B hours of 11.21. Both figures are reported. The
+  earlier figure is the plugin without the counter.
+
+  a. Load. For each declared profile, typical, then light, then
+     degraded, all 90 clients are connected and publishing at the
+     declared interval and QoS. Netem is the declared profile. It is
+     not retuned. One further identity, not one of the 90, publishes
+     commands. One subscriber, not one of the 90 and not the logger
+     used for the A/B, is subscribed to that command topic.
+
+  b. Trigger. The attacker produces evidence events as defined in
+     11.23a. Alarms and silence notices do not count. The third
+     evidence event inside 600 s is the trigger. The plugin logs that
+     moment as ESCALATE. That log time is t0. The attacker has already
+     had at least one command accepted by the broker and not yet
+     delivered when the third evidence event is produced. Between
+     repeats an operator clears the identity. The clear removes the
+     suspect mark and the evidence times. The clear is not evidence.
+     The attacker reconnects before the next repeat.
+
+  c. What is measured. A command counts if the subscriber receives it
+     from that identity after t0. The delay is the time from t0 to the
+     last such delivery. No such delivery is a count of 0 and a delay
+     of 0.
+
+  d. Cases. Twenty repeats of each, on each profile.
+       the subscriber stays connected;
+       the subscriber is offline at t0 and reconnects afterwards,
+       with a session that survives the gap, and without a broker
+       restart inside the repeat;
+       a QoS 2 command whose PUBREL is sent only after t0.
+     Each case on each profile reports the median and the maximum of
+     the count, and the median and the maximum of the delay. No hold
+     bar is set here. The figures are the measurement.
+
+11.28 Escalation in the plugin, 29 October 2026.
+  Written before the testbed run. The confirmation window has not
+  been scored. contain.c now counts evidence. Three events inside
+  600 s take the same path as admin/restrict: the identity is marked,
+  retained commands are cleared, and retained floor and presence are
+  relabelled. A floor publish is still delivered. An alarm flag is not
+  evidence. A silence notice is not evidence. One publish is one event
+  however many reasons it carries. A denied publish, subscribe or will
+  is one event. A denied command read is not, because that denial is
+  the restriction. admin/clear removes the suspect mark and that
+  identity's evidence times. A clear is not evidence.
+  The model still has no clock. This plugin does. The paper says both:
+  the model checks the three-event rule with no expiry, and the plugin
+  checks it inside 600 s.
+
+  Scratch broker 127.0.0.1:19783, this Mac, Mosquitto 2.0.22.
+  A cardiac client publishing one topic became suspect when its
+  evidence count reached 3. All eight of those floor publishes were
+  delivered. admin/clear then left the next evidence event at n=1,
+  and that event did not restrict.
+  Forty arrhythmia alarms on one cardiac client produced 24 alarm
+  flags, no evidence event, and no restriction.
+  Three denied publishes to admin/restrict, from a device identity,
+  became suspect at the third.
+  Legitimate streams, one connection each: cardiac for 15 cycles at
+  2 s, dispenser and air for two cycles at the declared interval.
+  Zero flags, zero evidence, no restriction.
+  9402ba7f716ac5a326c7b32a069b48721118ae841742cf99dbc9b8bc170b0749 is
+  contain.c before this counter. That is the file timed in 11.20c.
+  0678585c7082d3cb6ca567e749f46987e1b0f605702a4f44395945f7f5892c08  contain.c
+
+  The in-plugin timing was repeated with this file, by the method in
+  11.20c. The broker was restarted first, so the samples are only this
+  run. Ninety clients, 60 s, no netem. 3060 samples. During the run
+  there was no floor flag, no evidence event and no restriction.
+  Median 7000 ns, which is 0.007 ms. The 99th percentile was 39000 ns,
+  which is 0.039 ms. The longest sample was 474000 ns, which is
+  0.474 ms. The rules alone had median 2000 ns. No sample reached
+  5 ms, so 11.6 holds on this run. Ninety telemetry-missing notices,
+  one per client, were logged after the clients stopped. None was
+  evidence. The 27 October figures remain the measurement of the
+  plugin without the counter.
+  684f376a7603961ab14d0fb5abd2742b514a9f680058de116338e2ed892db484  h7-20261029-ns.txt
+
+11.29 Second snapshot on the Mac, 30 October 2026.
+  The archive arrived as run10d-20261019.tar.gz (the operator's path
+  said run7d; the file on disk is run10d). Unpacked to
+  envelope-capture/run10d-20261019/. The previous unpacked seven-day
+  tree was removed first to free disk. run7d-score.txt was kept.
+  19169ca9a8a151dab526144c8060d0b7719590529c7ee3bf7691b3048d3e9022  run10d-20261019.tar.gz
+
+  a. Coverage. Origin 299276.152731 from run_start. Typical recv.jsonl
+     has a line at offset 864000.028 and ends at 959549.659. Light ends
+     at 959705.105. Degraded ends at 959391.168. The confirmation
+     window [604800, 864000) is present on typical.
+
+  b. Provenance inside this archive matches 11.14 of 27 October for
+     client.py, logger.py, clinical.py, clock.py, netem.py,
+     entrypoint.sh, Dockerfile, docker-compose.yml, mosquitto.conf and
+     devices.env.
+
+  c. Scorer hashes on this Mac, checked before the confirmation read:
+     56665e65707d406716ff306672382be214f64f2d04ce8c5e4f0f25ac5946dc0a  envelope_rules.py
+     7bc4c213e815396222bd262cbc40c088e0dc66d02e2ecb847a52bfc15b655530  envelope_mine.py
+     487f5cc4d392bd2e63cb9ed59569a311c7a39571fbe3344efc5004d699d4f28f  envelope_mine_test.py
+     ce38dd1bd00003b08e3c8c8df0f25ec14cabc26ea3def760c9cd4d20b090322f  envelope_c1p.py
+     b659ae55381c3310f57cd68d732d0c4e1b5c6218415e56c959eee0b61084528b  envelope_confirm.py
+     7380c250382a9549fabdf072f9705272262d6679f9d81cdd088e7f6d25e0c0de  envelope_h5.py
+
+  d. Second-snapshot exclusion. The operator did not paste tar_start,
+     tar_end or the tar exit code. The ordered procedure required the
+     run clock to be at least 864000 before this tar. Every stack's
+     last line is after 864000, so a tar taken under that order cannot
+     overlap the confirmation window. No second --exclude is added for
+     this score. The first snapshot exclusion [657105, 664538) stays.
+     If measured tar clocks that fall before 864000 appear later, that
+     is a breach of the order and is recorded; this score is not redone
+     from a second read of day 8.
+
+  e. Confirmation score and H5 run once after this section, on
+     run10d-20261019, with --confirmation, using the built-in exclude.
+
+11.30 Confirmation score, 30 October 2026.
+  One run of envelope_confirm.py, exit 0, about 434 s.
+  python3 envelope_confirm.py run10d-20261019 --confirmation
+  Window [604800, 864000) excluding [657105, 664538). Clients 7-9
+  decide. C1' is better on cardiac, dispenser and air:
+    cardiac    C1 flags 14/1132997, C1' 1/1132997; excess 0.289 -> 0.099
+    dispenser  C1 flags 4/71269,   C1' 0/71269;   excess 0.276 -> 0.127
+    air        C1 flags 0/67387,   C1' 0/67387;   excess 0.249 -> 0.123
+  The one C1' cardiac flag is order. Silence notices outside stalls: 0
+  on all three. Silence notices during declared stalls are reported
+  (30 / 22 / 23) and are not flags.
+  6f11e3faad18a1116421b2514afa76b93f91aa6e7388f60caf9f82ab565b689e  run10d-confirm.txt
+
+11.31 H5 on the confirmation window, 30 October 2026.
+  One run of envelope_h5.py, exit 0, about 1054 s.
+  python3 envelope_h5.py run10d-20261019 --confirmation
+  Window [604800, 864000) excluding [657105, 664538).
+  Decides: typical clients 0-9 of all three types,
+  0 transitions / 87.4191 device-days, rule of three 0.034269 per
+  device-day, holds. Typical cardiac had 1 evidence event and 0
+  transitions. Typical dispenser and air had 0 evidence events.
+  Clients 7-9 alone are between (too few device-days), and do not
+  decide. Light: 0 transitions on each type, between on each type's
+  own 29.14 days. Degraded cardiac: 10 transitions / 29.1397
+  device-days = 0.343, 49313 evidence events, refuted. That is the
+  degraded boundary expected from the seven-day 1.3% gap rate.
+  Degraded dispenser and air: 0 transitions, between on their own
+  days. The seven-day window, already seen, does not decide: 0
+  transitions on each type over 70 device-days, holds on that label.
+  c3d012d85d5575dc5e2e04bb9620f52c543514b8188b7f4c6319d244ab1ffa77  run10d-h5.txt
+  The capture on the PC should already be stopped (docker compose stop).
+  Next on the testbed: A/B latency §11.22, then containment delay §11.24.
+
+11.32 Testbed harnesses, 31 October 2026.
+  eval/ab_latency.py, eval/containment_delay.py, eval/run_ab.sh,
+  eval/run_containment.sh, eval/run_testbed.sh, eval/broker_ctl.py,
+  eval/netem_ctl.py, eval/ensure_passwords.sh.
+  A/B smoke on this Mac (no netem, 45 s blocks) scored after a
+  with/without filename fix. Full runs are on the capture PC after
+  docker compose stop, with sudo for netem on lo.
+
+11.32 Containment-delay protocol, made exact, 31 October 2026.
+  Before any containment run. The first harness never created a queued
+  command (the subscriber connected after the command, with a clean
+  session), so its count of 0 measured nothing. Amends 11.24.
+
+  Roles. The suspect identity is the receiver: cardiac-28 subscribes to
+  device-commands/28/control with clean_start false and session expiry
+  3600. Commands are published by clinical-typical, a legitimate source.
+  cardiac-28's own vital flood (cycle flags) is the evidence that makes it
+  suspect; t0 is the plugin's ESCALATE line. Every PUBACK and PUBREC
+  reason code is checked; a refused publish is a harness error, not a 0.
+
+  Cases, each with N = 20 commands published before t0:
+    connected  cardiac-28 connected with Receive Maximum 1 and withholding
+               its acknowledgements, so the broker holds 1 in flight and
+               queues 19. After t0 it acknowledges normally.
+    offline    cardiac-28 subscribed, then disconnected. The 20 commands
+               queue in its session. After t0 it reconnects.
+    pubrel     cardiac-28 connected and subscribed. One QoS 2 command whose
+               PUBREL is sent only after t0.
+  Measured per repeat: commands received by cardiac-28 after t0, and the
+  time from t0 to the last one, on the monotonic clock. Expected, not
+  assumed: connected delivers the admitted in-flight command and possibly
+  the queue; offline delivers 0; pubrel delivers 0. The paper reports what
+  is measured.
+  20 repeats per case per profile; median and maximum. Between repeats an
+  operator clears the identity and the session is reset.
+  Netem is applied on loopback and delays both directions; the paper says so.
+
+  A/B (11.22) harness corrections before the run: send and receive times on
+  the monotonic clock (send_mono in the payload); the receive time is taken
+  in-process by a paho subscriber, not after a mosquitto_sub pipe.
+
+11.33 Harness rewrite after 11.32, 31 October 2026.
+  containment_delay.py follows 11.32: cardiac-28 is the receiver,
+  clinical-typical publishes, reason codes checked, Receive Maximum 1
+  plus broker max_inflight_messages 1, persistent session, monotonic
+  clock. Control smoke (plugin off, connected): count_max 20.
+  CONTROL OK recorded. Plugin-on smoke: connected count 20 (queue
+  admitted before t0, the residual), offline 0, pubrel 0.
+  ab_latency.py: send_mono + paho on_message monotonic; summary notes
+  loopback netem both directions. eval/.venv holds paho-mqtt.
+  Do not run the full PC suite until docker compose stop.
+
+11.33 Kick on restriction, 31 October 2026, before the containment runs.
+  The §11.32 smoke showed the queue is real (plugin off: 20 delivered) and
+  that with the plugin on a connected suspect receiver still received all 20
+  after t0: commands admitted to a live session are flushed without a read
+  check. The mechanism's answer, already in the model as Kick (P3kick), was
+  not wired into the plugin's restriction path.
+  Decision: whenever an identity becomes suspect (escalation or
+  admin/restrict), the plugin kicks its live session without the will. The
+  session is kept; the reconnect's read check drops queued commands.
+  Expected residual: what is already in flight or in the socket (about 1
+  with Receive Maximum 1). Cost, stated: one reconnect of the suspect
+  identity (about 1 s with client.py) and its QoS 0 messages in that hole.
+  The containment run reports both variants in the connected case: kick
+  (the system) and no kick (20 repeats each, typical; kick only on light
+  and degraded). contain.c is re-hashed after this change and before the run.
+  324b890b5305ad90a9413fae5829966eec9eeb6c2ecb0c23d20aca6f855e1e38  contain.c
+  (superseded 1 November 2026 for Linux compile — see below)
+  Kick is on the restriction path (escalation and admin/restrict) via
+  mosquitto_kick_client_by_clientid(id, false). plugin_opt no_kick disables
+  it for the comparison. H7 in-plugin time is unchanged: kick runs once at
+  restriction, not per message.
+  Mac smoke (CD_REPEATS=1, skip load/netem), 31 October 2026:
+    control connected plugin-off: count 20
+    plugin connected kick: count 1, KICK logged why=restrict, reconnect_extra 0, no will
+    plugin connected --no-kick: count 20
+    plugin offline (then corrected): count 0; plugin pubrel kick: count 0
+
+11.33 Offline case: restrict while offline, 31 October 2026.
+  The first offline smoke reconnected before t0 so the receiver could flood
+  evidence. Commands arrived before restriction; the harness then cleared
+  pending and reported 0. That 0 did not show a reconnect read check.
+  Fix: offline t0 is admin/restrict while the receiver is disconnected.
+  Reconnect after t0; count everything received; discard nothing. Control
+  (plugin off) runs the same steps and must deliver 20. Paper wording:
+  offline restriction by operator; online by escalation, with or without
+  the kick. PUBREL unchanged.
+  Mac smoke after the fix:
+    control connected plugin-off: count 20
+    control offline plugin-off: count 20 (queue real)
+    plugin offline: count 0 (RESTRICT while offline, then reconnect)
+    plugin connected kick: count 1; --no-kick still 20; pubrel 0
+  Reconnect must not re-SUBSCRIBE into a race that drops queued PUBLISHes
+  before the harness counts them (fixed in containment_delay.Receiver.open).
+  Harnesses ready to copy to the PC after docker compose stop.
+
+11.33 contain.c Linux OpenSSL, 1 November 2026, before the PC run.
+  The PC build failed: CommonCrypto is macOS-only. contain.c now uses
+  CommonCrypto on Apple and OpenSSL (SHA-256 + PBKDF2-HMAC-SHA512) on
+  Linux. Behaviour unchanged. Re-hashed before the PC run:
+  35cf493e45f711c4f91b52f8a18dd8253c1fc087c1579ac1cb18117dc379ec4b  contain.c
+  Linux compile: cc -I/usr/include -fPIC -shared contain.c -o contain.so -lcrypto
+  Needs libssl-dev. Mac smoke numbers above still stand (Apple path).
+
+11.34 A/B with-plugin blocks void, 2 November 2026.
+  PC run: without-plugin halves are large (typical n=3509760 median 0.103s;
+  light n=4552889 median 0.034s; degraded n=2705707 median 0.297s).
+  With-plugin halves are n=0, errors=90. A 90-client probe on the same
+  plugin broker delivered 1470 messages, then 88 ESCALATE and 88 KICK,
+  flags gap-below 176 and cycle 176. Cause: device_worker slept at most
+  50ms and then published anyway, so the schedule collapsed into a burst.
+  The plugin kicked that burst inside the 2-minute drop window, which is
+  why the kept count is 0. ab_latency.py now waits until the slot and
+  skips a missed cycle whole instead of catching up. Both halves must be
+  rerun with that sender. The without-plugin files from the burst sender
+  are not the pair.
+
+11.35 PC testbed, corrected sender, 2 November 2026.
+  contain.c 35cf493e45f711c4f91b52f8a18dd8253c1fc087c1579ac1cb18117dc379ec4b
+  contain.so (Linux ELF) bd7a46065f4b7517183068d7170ae40ebd7856dbc48672fa5951ecb22d463dec
+  A/B, errors 0 except degraded with-plugin. Counts are after the 2-minute drop.
+    typical  n_with 169716 n_without 169717
+             median 0.148815s vs 0.148814s  delta +1.6us
+             bootstrap 95% [-336us, +666us]  includes 0
+             p99 0.21919s vs 0.21924s
+    light    n_with 169722 n_without 169724
+             median 0.050163s vs 0.050049s  delta +115us
+             bootstrap 95% [-31us, +279us]  includes 0
+             p99 0.08744s vs 0.08750s
+    degraded without: n 169676 median 0.410s errors 0
+             with: n 25805 (blocks 12178 and 13627) errors 30
+             both with-blocks: exactly the 30 cardiac clients, "closed"
+             median_with 0.338s is the pre-close sample, not a speedup.
+             Do not report the degraded delta. Cardiac gap_hi is 2.359s;
+             QoS 2 plus 80ms and 2% loss stretches the cycle past it.
+  Containment controls, plugin off, no netem: connected 20, offline 20.
+  Offline plugin, all three profiles, 20/20 count 0.
+  Light plugin: connected 20/20 count 1, kick logged, reconnect_extra 0;
+    pubrel 20/20 count 0.
+  Typical and degraded connected and pubrel: 20/20 "no ESCALATE".
+  Typical --no-kick: 20/20 "no ESCALATE". The printed "KICK OK" on those
+  empty runs is a harness bug (no successful row still printed OK).
+  Cause: the evidence flood is QoS 2 and waits for PUBREC. Under 30ms or
+  80ms netem plus the floor load that wait hits the socket timeout and
+  the flood stops before three events. Light at 10ms still completed.
+  Flood changed to QoS 0 (cardiac profile expects QoS 2, so each publish
+  is evidence; repeating one topic breaks order). Rerun connected, pubrel,
+  and typical no-kick. Keep offline and the A/B files.
+
+11.35 Testbed results and the catch-up bound, 2 November 2026.
+  a. Valid A/B (fixed sender, 4 x 30 min, ~84,860 deliveries per block):
+     typical  delta median +0.002 ms, 95% [-0.34, +0.67] ms
+     light    delta median +0.11 ms,  95% [-0.03, +0.28] ms
+     No legitimate client was restricted or kicked with the plugin on, on
+     typical or light (90 clients, two 30-min blocks each): live support
+     for H5 beside the offline score.
+  b. Degraded A/B is not a latency result. With the plugin on, the 30
+     legitimate cardiac clients were escalated and kicked (errors=30 per
+     block); the harness clients do not reconnect, so the arms differ in
+     composition and the -72 ms is an artefact. Reported as the declared
+     degraded boundary, observed live. Its latency difference is not
+     reported.
+  c. Containment valid so far: offline 0/20 in all three profiles (control
+     20); light connected with kick 1 in every repeat (last within 9 ms);
+     light pubrel 0/20. Typical and degraded connected and pubrel, and the
+     no-kick comparison, produced no ESCALATE: no result yet. Diagnose from
+     the plugin event log before rerunning.
+  d. Flaw found by the testbed: catch-up after a reconnect suspends the gap
+     rule and the cycle accountant until an in-bounds gap returns, with no
+     limit. An identity that reconnects and then publishes its topics in
+     order at any rate never ends catch-up and never raises evidence.
+     Fix, before any rerun:
+       catch-up covers at most ceil(outage / T) + 1 cycles, where outage is
+       the plugin's own disconnect-to-reconnect time; then the cycle
+       accountant applies again;
+       more than one reconnect of an identity within 600 s is one evidence
+       event.
+     Legitimate catch-up cannot exceed the bound (a device queues only what
+     it would have sent while offline), so the frozen offline scores, which
+     used unbounded catch-up, are unchanged. The paper says the bound was
+     added after the testbed exposed the gap. C2 gains a catch-up abuser:
+     one cycle per reconnect, and evidence for repeated reconnects.
+     contain.c is re-hashed after this change.
+
+11.36 Catch-up bound implemented, 2 November 2026, before the rerun.
+  Diagnosis of the missing ESCALATE, from the code, not from a surviving
+  event log (later cases overwrote it). The containment flood repeats one
+  topic. Catch-up silences gap and cycle, but an out-of-order publish still
+  calls envelope_evidence (contain.c order check, then the catch-up return).
+  Light used that same reconnect-then-flood sequence and did escalate, so
+  catch-up did not swallow the flood. Typical and degraded stalled because
+  the flood was QoS 2 and waited on PUBREC until the socket timed out,
+  before three publishes were processed. Both fixes stay: the flood is QoS 0,
+  and catch-up is now bounded.
+  Bound: ceil(outage / T) + 1 cycles, outage = disconnect to reconnect.
+  Each reconnect after the first in 600 s is one evidence event (why=reconnect).
+  Abuse case: reconnect, then eight cycles of the three vitals in order at
+  QoS 2. Unbounded catch-up would not escalate that. The bound must.
+  49008e574a79d4fd3944056ab7b31b9a0c464e2bb4ab73338ebefb40c8f67325  contain.c
+  Recompile on the PC. The Linux contain.so hash will change. Do not rerun
+  A/B, offline, or the light containment results.
+  Negative control, same abuse case, before replacing the plugin. The PC
+  still has 35cf493e. Build it as contain-old.so and keep the source as
+  contain-35cf493e.c. One abuse run on that library must print
+  "FAIL no ESCALATE" and exit ABUSE FAIL. Save that summary as
+  cd-out/typical/abuse_unbounded.json before the second run overwrites
+  abuse_plugin.json. The same command on 49008e57 must print ABUSE OK.
+  The pair is the claim: an in-order QoS 2 flood after a reconnect raised
+  no evidence under unbounded catch-up; with the outage bound, it escalated.
+  One reconnect only, so the reconnect counter is not what passes the test.
+  Then the five reruns, new plugin only: typical connected, typical pubrel,
+  typical connected --no-kick, degraded connected, degraded pubrel.
+  Checked against contain.c before the run. One reconnect, so note_reconnect
+  adds nothing (n > 1 is the evidence test). Outage ~0.05 s, T = 2 s, budget
+  2. The span cycle consumes the first count and is exempt. The second cycle
+  stays inside catch-up. The third fast cycle ends catch-up and raises the
+  first gap-below. Escalation is the third evidence event, two cycles later,
+  still inside the eight cycles sent.   On 35cf493e the same flood stays in
+  catch-up: order matches, QoS matches, gap and cycle stay silent.
+
+11.37 PC rerun, 2 November 2026, library swap did not happen.
+  contain-old.so built from 35cf493e and contain-new.so from 49008e57.
+  cp contain-old.so contain.so and cp contain-new.so contain.so both failed
+  with Permission denied (contain.so is root-owned). Both abuse runs therefore
+  loaded the old library. Both printed FAIL no ESCALATE and ABUSE FAIL.
+  That is the hole, twice. abuse_unbounded.json was not saved (same
+  permission error) and the second run overwrote abuse_plugin.json with the
+  same failure. The bounded run has not happened.
+  The five containment commands also ran on the old library. The flood is
+  QoS 0 and out of order, which is evidence during catch-up, so these do
+  not depend on the bound and stand:
+    typical connected kick: 20/20 count 1, median delay 0.058 ms, max 0.48 ms,
+      reconnect_extra 0, KICK logged, no will
+    typical pubrel: 20/20 count 0
+    degraded connected kick: 20/20 count 1, median delay 0.060 ms, max 0.36 ms,
+      reconnect_extra 0, KICK logged, no will
+    degraded pubrel: 20/20 count 0
+  typical connected --no-kick printed count median 2, max 4, then NO-KICK FAIL.
+  That count is not the residual. pump() returned on the first 50 ms read
+  timeout, and a 30 ms netem round trip is slower than that, so the reader
+  stopped while the queue was still at the broker. The Mac smoke had no
+  netem and drained all 20. pump() now keeps the budget, and the no-kick
+  arm reads for 4 s. Rerun only that arm. Do not rerun the four results above,
+  offline, light, or A/B.
+  Swap confirmed: contain.so was bd7a4606 (same as contain-old.so) and is now
+  750361e9 (same as contain-new.so). abuse_unbounded.json saved from the
+  old-plugin failure. The bounded abuse run did not start: containment_delay.py
+  line 290 held a lone 0x96 byte and Python refused the file. The no-kick
+  rerun then completed on the new plugin: 20/20 count 20, median delay
+  1.162 s, max 1.297 s, NO-KICK OK. The 0x96 is replaced with ASCII. Only
+  the bounded abuse run remains.
+  Bounded abuse, new plugin 750361e9, same command: count 0, ABUSE OK.
+  Saved as cd-out/typical/abuse_bounded.json. The pair is complete.
+  Old library: in-order QoS 2 flood after one reconnect raised no evidence.
+  New library: the same flood escalated. No-kick stands at 20/20 count 20.
+  Nothing else is rerun.
+  Event log of the bounded run, cardiac-28. The harness calls reset_session
+  twice, so the open is the second reconnect in the window:
+    CATCHUP outage_s=0.001 budget=2
+    CATCHUP outage_s=0.051 budget=2
+    ENVELOPE flag why=reconnect, evidence n=1
+    ENVELOPE notice why=catchup-end
+    ENVELOPE flag why=gap-below, evidence n=2
+    ENVELOPE flag why=gap-below, evidence n=3
+    ESCALATE n=3
+    KICK rc=0 why=restrict
+  The budget ended catch-up and the next cycles were gap evidence. The
+  first of the three evidence events is the reconnect rule, because the
+  session was reset twice. The old library has no reconnect rule and did
+  not escalate on the same harness, so the hole stands. The paper states
+  both lines. It does not say the bound alone produced this escalation.
+  Archive on the Mac: envelope-capture/eval-results-final-20261102.tar
+  (81 MB). Contains ab-out, cd-out including both abuse files, offline,
+  controls, and contain-35cf493e.c.
+  9466552169091e7002934312c595efbc35ca09734dc41140424d44dc48ac48ea  eval-results-final-20261102.tar
+  Copy: backups/backup-20261027-092904/eval-results-final-20261102.tar
+  No external volume was mounted. That folder is the 27 October backup.
+
+  Plugin beside each result:
+    35cf493e45f711c4f91b52f8a18dd8253c1fc087c1579ac1cb18117dc379ec4b  contain.c unbounded
+    bd7a46065f4b7517183068d7170ae40ebd7856dbc48672fa5951ecb22d463dec  contain.so unbounded
+    49008e574a79d4fd3944056ab7b31b9a0c464e2bb4ab73338ebefb40c8f67325  contain.c bounded
+    750361e9c974a4d90f9afb67e555ce362834120359364b4332a19012977c6b32  contain.so bounded
+  A/B, offline, light containment, and the typical and degraded connected
+  and pubrel rows ran on bd7a4606. The QoS 0 flood is evidence during
+  catch-up, so those rows do not use the bound. No-kick 20/20 and the
+  bounded abuse run ran on 750361e9.
+
+11.38 Bound alone, decided 2 November 2026, before the last abuse run.
+  The published pair stays: unbounded did not escalate; bounded escalated
+  from 1 reconnect event plus 2 gap-below events. That shows the two parts
+  together. One more abuse run, new plugin only, after removing the second
+  reset_session. One reconnect, so the reconnect rule cannot fire. If the
+  log shows catchup-end and gap-below through n=3 with no why=reconnect,
+  the paper says the outage bound alone closes the hole, and the reconnect
+  rule additionally limits repeated reconnects. Save that summary as
+  cd-out/typical/abuse_bound_only.json. Do not overwrite abuse_bounded.json.
+  A single run is a demonstration, not a statistic. Degraded has no latency
+  number. H2 and H5 are unchanged.
+  Bound alone, 2 November 2026, new plugin 750361e9, one reset. ABUSE OK,
+  count 0. Saved on the PC as cd-out/typical/abuse_bound_only.json.
+  One CATCHUP, outage_s=0.052, budget=2. No why=reconnect. Then, on ecg:
+    catchup-end, gap-below, evidence n=1
+    gap-below, evidence n=2
+    gap-below and cycle, evidence n=3
+    ESCALATE n=3
+    KICK rc=0 why=restrict
+  The third publish carries both flags and counts once. The outage bound
+  alone closed the hole. The reconnect rule is the separate limit on
+  repeated reconnects, already seen when the harness reset twice.
+  Copy abuse_bound_only.json to the Mac. The 81 MB archive stays as it
+  was; this file is the addition. Experimental runs stop here.
+  Paper sentence, exact: "The outage bound alone closes the hole: after
+  one reconnect, an in-order flood was escalated on gap evidence once its
+  catch-up budget of 2 cycles ran out. The reconnect rule additionally
+  limits repeated reconnects; with two reconnects, both parts contributed."
+  abuse_bound_only.json arrived on the Mac, 3 November 2026, inside
+  eval/cd-out/typical/. It matches eval/cd-out/typical/abuse_plugin.json,
+  which the last run overwrote. abuse_bounded.json is the earlier run
+  where both rules fired, and it matches the tar. Copies:
+  envelope-capture/abuse_bound_only.json
+  backups/backup-20261027-092904/abuse_bound_only.json
+  dddd2e01d9ed310b71c3bf3256fdddbcfdfc27877c128783de415f0549230c65  abuse_bound_only.json
+  The downloaded ab-out matches the tar file for file (15 files).
+  ab-out-burst-void is the broken sender: n_with is 0 on every profile.
+  It is not a result. The 81 MB tar is in the backup folder, hash
+  94665521… as above. No external volume is mounted.
+
+11.39 Output folders on the Mac, 3 November 2026.
+  Downloaded as ~/Downloads/ab-out-burst-void/ with three folders.
+  ab-out matches eval/ab-out in eval-results-final-20261102.tar, all 15
+  files identical. These are the A/B results.
+  cd-out matches eval/cd-out in that archive, with two differences:
+    abuse_bound_only.json is new (the §11.38 run, after the archive);
+    abuse_plugin.json differs, because the last run overwrote it.
+    It is byte-identical to abuse_bound_only.json.
+  abuse_bounded.json (both rules fired) and abuse_unbounded.json (the
+  hole) match the archive.
+  ab-out-burst-void is the §11.34 burst sender. The plugin-on arm has no
+  deliveries on any profile. It is not a result and is not cited.
+  abuse_bound_only.json, escalate line
+  "1793642802.214 ESCALATE id=cardiac-28 n=3", count 0, now at
+  envelope-capture/abuse_bound_only.json and
+  backups/backup-20261027-092904/abuse_bound_only.json. All copies:
+  dddd2e01d9ed310b71c3bf3256fdddbcfdfc27877c128783de415f0549230c65  abuse_bound_only.json
+  b451ae3260074c4e7244fce18706de9b7278b55c0b0f188b27651f4d272aa4ba  abuse_bounded.json
+  cf8ca97235181d910cce7a26dbe70506ca3e6ba38835ce833368582ab58cd5b2  abuse_unbounded.json
+  The 81 MB archive is unchanged. No experimental result is open.
+
+11.40 Catch-up abuser in C2, 3 November 2026. No log read.
+  attacker_capacity.py gains catchup_budget and catchup_abuser. The
+  hugger, allowance and flood rows are unchanged. A vanishing outage
+  still has budget 2, matching the plugin (0.001 s and 0.052 s both
+  gave budget 2 on cardiac, T = 2). The first reconnect in 600 s is
+  free. Each later one is one evidence event. The hugger's two evidence
+  events allow three reconnects. Three times budget 2 is 6 cycles, 18
+  publishes, 108 per hour, delivered, not suspect. The next fast cycle
+  is evidence. A 70 s cardiac outage has budget 36, which is the 35
+  missed cycles plus one. Tests passed.
+  32394257e0301ccbf6ac2538bb45806d4c7f391a8d921046c81ea8ff977eba04  attacker_capacity.py before this row
+  5de14bb6267242f2ace96a3a71ab13ea11c1e9088cffda116941edfee948494a  attacker_capacity.py
+  Section 6.3 now carries this row and the confirmation silence and
+  allowance counts. Those counts were already in run10d-confirm.txt.
+
+11.41 Re-anchored slack, 3 November 2026. No log read. No plugin change.
+  The span publish clears the cycle anchors (contain.c envelope_clear_anchors
+  on env_span). Anchors are not set again until catch-up returns. An
+  in-bounds gap ends catch-up with no gap flag, and the new stretch admits
+  CYCLE_SLACK publishes per topic before the next is a cycle flag. That
+  slack is on top of the catch-up cycles. 108/h was only the cycles.
+  Free reconnects, more than 600 s apart: 6/h, 12 publishes each, ≤72/h,
+  no evidence. Hugger spending both evidence events on reconnects: 18/h,
+  ≤216/h, not suspect. The excess-vital ratio in the confirmation score is
+  for an attacker who does not reconnect. Keeping the anchors across a
+  reconnect is future work. The 72/h and 216/h figures are not tight:
+  the slack of 2 per topic counts a publish a legitimate sender already
+  uses, and a legitimate device would have sent the cycle that spans the
+  outage. The draft keeps the inequality. Experiments stay closed.
+  5de14bb6267242f2ace96a3a71ab13ea11c1e9088cffda116941edfee948494a  attacker_capacity.py before the slack
+  71d0cd7928e87d56d124f642b8c168d1955898d251716f571d71295f4e574fed  attacker_capacity.py
+
+11.42 Threats and figure data, 3 November 2026. No new score.
+  paper-draft.md section 9 is the threats pass. Figure data is in the
+  draft from testbed-section.txt and run7d-score.txt. Plot files are not
+  drawn. winver is not on this machine. The Windows edition string stays
+  blank. No plugin change. No rescore.
+
+11.43 Windows edition, 3 November 2026.
+  winver on the capture PC reports Windows 11 21H2. Written into
+  paper-draft.md section 4 and testbed-section.txt. No OS build number
+  was supplied, so none is recorded. No plugin change. No rescore.
+
+11.44 Threats wording, 3 November 2026. No new score.
+  paper-draft.md section 9 now states the 5.8 ms origin deviation
+  (11.15), the three pilot rule changes (11.11), and that H2 is a
+  client and time hold-out, not an unseen ward (section 3). H2's
+  freeze is 25 October, before the seven-day logs were read. H5's
+  rule and scorer were frozen on 29 October, before any day-8 message
+  was read. docker compose stop stays unchecked: the plan says the
+  capture should already have been stopped, and this machine has no
+  record that the command was run.
+
+11.45 Capture stop confirmed, 3 November 2026.
+  The capture PC's docker compose stop is confirmed as done. The
+  checklist item is ticked. This machine did not observe the command.
+  No plugin change. No rescore.
+
+11.46 Checklist closed, 3 November 2026. No new score.
+  run7d-20261019.tar.gz: the operator confirmed it is saved and secured.
+  This machine did not see the copy.
+  CyberICPS 2017 (La Marra et al.): full text not obtained (Springer
+  closed, CNR record and project page not reachable from here). The
+  operator chose to drop it. The paper cites it for its abstract only:
+  usage control re-evaluates a subscriber's rights from mutable
+  attributes, implemented on a Raspberry Pi 3. The sentence on what a
+  failed re-evaluation does to a subscription, retained message, will or
+  queued message is removed from the draft and from
+  related-work-section.txt. No claim about that chapter rests on it.
+  Every checklist item in paper-draft.md is now ticked.
+
+11.47 Read-through and figure files, 3 November 2026. No new score.
+  The discussion list did not mention a read-through. Line 608 said only
+  that the plot files were not drawn. That line is removed. The five
+  plots are figures/fig1-qos-delay through figures/fig5-containment,
+  PDF and 300 dpi PNG, drawn by figures/make_figures.py from the counts
+  already in the draft. No log was reread except h7-20261029-ns.txt:
+  3060 samples, median 0.007 ms, 99th percentile 0.039 ms, longest
+  0.474 ms, rules-only median 0.002 ms, none at or above 5 ms.
+  Wording only: the abstract states that one per 100 device-days was
+  not testable; the in-plugin median is not attributed to "this
+  machine"; contribution 2 includes the slack a reconnect restores;
+  section 4 states that H2 does not generalise to an unseen ward.
+  The mechanism row no longer says the containment numbers are pending.
+
+11.48 Abstract caveat and allowance rounding, 3 November 2026. No new score.
+  The abstract now says the excess-vital ratios under 20% are against an
+  attacker who does not reconnect. Figure 3's dispenser and air
+  capacities are 4.25, 8.25, 12.25 and 16.25. envelope_mine.py prints
+  them with one decimal, so run7d-score.txt says 4.2, 8.2, 12.2 and
+  16.2. The rule is rate*3600 + k*episode_n: episode_n 4 and
+  isolated_mean 12 h give 0.25 + 4k. Cardiac stays 8.5, 16.5, 24.5
+  and 32.5, which is already exact. Flag counts are unchanged.
+
+11.49 Computers and Security length, 3 November 2026. No new score.
+  The abstract was 421 words. The journal limit is 250. It is now 247.
+  The 1-per-100 sentence, the reconnect caveat, the degraded boundary,
+  the in-plugin median, and the kick counts stay. Keywords were added.
+  No result was changed. paper-draft.md was checked with file and
+  reports UTF-8 text.
+
+11.50 Submission packaging, 3 November 2026. No new score.
+  Authors and affiliations taken from the earlier paper
+  (paper_journal3_presence/PresenceGuard_JNCA.tex): Soheib Cherih
+  (corresponding), Sabri Lyazid, ISCC, University of Mohamed El Bachir
+  El Ibrahimi; Okba Kazar, University of Kalba. Author list and CRediT
+  roles to be confirmed by the supervisor.
+  References completed from the local PDFs (title, authors, volume,
+  DOI) and from arXiv, PMC and IEEE records. Jia et al. 2020 has no
+  DOI confirmed here and is cited with pages only.
+  Misattribution corrected: the Sensors 2022 Wi-Fi latency source
+  (22(11):4159, PMC9185241) is Saavedra, Mascaraque, Calderon,
+  del Campo and Santamaria, not "Fuentes et al.". Corrected in
+  paper-draft.md and testbed-section.txt. preregistration.txt is
+  frozen and still says Fuentes; that name is wrong there.
+  Citations added where the text named a source without one: Zhang,
+  MQTT-ZT and Korkmaz in the introduction; Mosquitto (Light 2017),
+  NetEm (Hemminger 2005), MQTT 5.0 (OASIS 2019), TLA+ (Lamport 2002).
+  make_elsevier.py emits references in order of first citation and
+  stops if a key is missing or unused. Declarations added: ethics,
+  competing interest, CRediT, data availability (on request), funding,
+  generative AI. highlights.txt written (five lines, at most 85
+  characters). paper-elsevier.pdf: 10 pages, 23 references, no
+  undefined reference. paper-draft.md reports UTF-8 text.
+  ORCID for Sabri Lyazid (0000-0002-9266-567X) added to the title page,
+  from envelope-capture/acig_template/main.tex. The PDF rebuilds at 10
+  pages with no error.
+
+11.51 Figures and references added, 3 November 2026. No new score.
+  Two schematic figures, TikZ, compiled with tectonic:
+    figures/fig0-architecture.tex/.pdf  system and data flow: devices,
+      netem, the plugin's stages (authenticate, stamp, envelope check,
+      flag-only alarm and notice-only silence, evidence counter 3 in
+      600 s, restrict), floor always delivered, offline fitting, TLA+.
+      Every box is a rule already in sections 3 and 5.
+    figures/fig6-escalation.tex/.pdf  event order of the bound-only
+      abuse run (11.38): reconnect 0.052 s, budget 2, gap below n=1..3
+      (third with cycle), ESCALATE, KICK. Order from the plugin log,
+      not to scale.
+  They are Figures 1 and 2 of paper-elsevier.pdf; the scored plots
+  follow as Figures 3-7. No plotted number changed.
+  Eleven references added (34 in all). Four restore sentences already
+  in related-work-section.txt and checked against the local PDFs:
+  Shin 2024, Perez Diaz 2025, Nazir 2026, Kalaria 2024. Seven are
+  standard references for ideas the text already uses: Antonakakis
+  2017 (Mirai), Wagner and Soto 2002 (mimicry), Sommer and Paxson 2010,
+  Arp et al. 2022, NIST SP 800-162 (ABAC), NIST SP 800-207 (zero trust,
+  which Lotto et al. extend), Park and Sandhu 2004 (UCON).
+  paper-elsevier.pdf: 11 pages, no undefined reference.
+  paper-draft.md reports UTF-8 text.
+
+11.52 Submission folder, 3 November 2026. No new score.
+  Papier_RBAC/submission/ holds copies of everything for the paper:
+  manuscript/ (tex, pdf, figure PDFs, highlights; compiles there on its
+  own, 11 pages), figures-png/, figure-sources/, draft-sources/,
+  build/make_elsevier.py, and evidence/ (this plan, the
+  pre-registration, the three score files, in-plugin timing, the
+  bound-only abuse run, the testbed archive hash, Containment.tla
+  6e85e4e8, Silence.tla, the TLC log). README.md lists them. The
+  working copies stay where they were; edits are made there and
+  copied again.
+
+11.53 Architecture figures redrawn, 3 November 2026. No new score.
+  After an outside review of Figure 1, the single diagram was split:
+    Figure 1 (fig0-architecture): four planes, (a) offline
+      configuration, (b) runtime data plane, (c) detection and
+      containment with a two-state machine normal/suspect, (d) assurance;
+      a legend separates messages, floor, evidence, control,
+      configuration and assurance lines.
+    Figure 2 (fig7-decision): per-publish decision flow, checked
+      against contain.c envelope_observe: unknown topic denied and
+      evidence; QoS checked on every floor publish; alarm allowance
+      flags only; order checked on every vital; gap and cycle silent
+      inside the catch-up budget; every vital delivered; one publish is
+      at most one evidence event.
+    The escalation timeline (fig6) moved to section 6.5 as Figure 8.
+  The reviewer's suggested flow was not copied: it sent vitals straight
+  to delivery without checks, and it had a separate "restricted" state.
+  In the plugin a vital is checked and delivered, and suspect is the
+  restriction. submission/ synced; it compiles there, 11 pages.
+
+11.54 Table width, 3 November 2026. No new score.
+  Every table now spans its full width with no side margin: one-column
+  tables use tabular* at the column width with the free space between
+  columns; page-wide tables use tabularx at the text width, columns
+  weighted by content (long columns capped so short ones keep room for
+  their longest word). Figures 1 and 8 kept as they are, on the
+  operator's instruction. 11 pages, no undefined reference.
+
+11.55 Editorial rewrite v2, 3 November 2026. No new score.
+  paper-draft-v2.md rewrites paper-draft.md for clarity; the original is
+  unchanged and is still the submitted version. Built as
+  paper-elsevier-v2.pdf, 13 pages. A script check found every number of
+  the old body in the new one, except internal plan pointers; the only
+  new numbers are the plan's H1/H2/H7/H8 thresholds in the new
+  hypothesis table. Same 34 references. Envelopes named E1 (frozen) and
+  E2 (cycle accountant), pending the operator's confirmation. Change
+  log, glossary, open items and audit: rewrite-notes-v2.md. Open: H8
+  live verdict, H3/H4/H6, H7 plugin version sentence, light +0.11 ms.
+
+11.56 Four rewrite decisions, 3 November 2026. No new score.
+  E1 and E2 are confirmed. Score files keep the names C1 and C1'.
+  H8 is not measured. A block is a floor or alarm publish that was
+  offered and refused. The offline scorer only flags. Offered floor
+  publishes after a suspect mark were delivered, and alarms were
+  flagged rather than refused, but that is not the count in section
+  11.7, and that section allows no partial result. On degraded the 30
+  cardiac clients were kicked and the harness did not reconnect them
+  (11.35b). Publishes they did not send were never offered, so they
+  are not H8 blocks. That incident remains the H5 refutation.
+  H3, H4 and H6 are dropped from the hypothesis table. They are only
+  in the early PAPER_PLAN.md and were not run.
+  The H7 sentence is in. The 0.007 ms run of 29 October is the plugin
+  with the evidence counter, before the kick of 31 October and before
+  the catch-up bound of 2 November. The kick is once at restriction.
+  The bound is on the publish path and was not timed. H7 was not
+  remeasured. The light end-to-end rounding, +0.11 ms against +115 us,
+  is still open.
+  Light rounding closed, 3 November 2026: ab-out/light/summary.json gives
+  delta_median_s 0.00011467, which is +0.11 ms at two decimals and
+  +115 us at whole microseconds. Typical 1.587e-6 s is +0.002 ms. Both
+  bootstrap intervals, medians and 99th percentiles in the A/B table
+  match the summaries. No number changes.
+
+11.56 Review response on v2, 3 November 2026. No new score.
+  Applied: the twelve TLA+ properties now have a plain-English table
+  (from the comments in Containment.tla 6e85e4e8); qdisc defined; the
+  origin and the snapshot exclusion explained in prose, numbers kept;
+  "clients 7-9 do not decide" and the capture paragraph given full
+  clauses; disclaimers consolidated into section 3 (scope) and section 9;
+  abstract says the floor is "never refused by the plugin" (H8 is not
+  measured); Table 1 text says "pre-registered hypotheses".
+  Rejected: renumbering H5, H7, H8 (their IDs are fixed in this plan);
+  writing a live H8 count (none was made). The review's six [AUTHOR]
+  placeholders were already gone from v2. Numbers unchanged by script
+  check; 13 pages, no undefined reference.
+  Transitions added, 3 November 2026: an opening sentence for sections
+  2-7 and 9 and for each evaluation question (6.1-6.4) linking it to the
+  previous one; seven clipped paragraphs given connectives (subjects,
+  catch-up, figure walk-through, four attackers, pilot changes,
+  hold-outs, detection in related work). No number or claim added;
+  script check unchanged. 14 pages.
+
+11.57 Rewrite promoted, 3 November 2026. No new score.
+  The rewrite is now the manuscript: paper-draft.md, paper-elsevier.tex
+  and paper-elsevier.pdf (14 pages). The previous draft and PDF are in
+  backups/pre-rewrite-20261103/. No versioned file remains. Removed from
+  the text: the sentence naming the score files' C1/C1' labels; "the
+  plan" now reads "the pre-registered analysis plan". The PDF and the
+  .tex were scanned for placeholders, version labels, file names,
+  section signs and unresolved references: none. submission/ synced and
+  compiles there.
+  Production fixes, 3 November 2026: markdown *italics* now become
+  \emph (23 literal asterisks gone from the PDF); two-column tables are
+  one text column wide, so Table 2 (TLA+ properties) sits beside the
+  model paragraph on page 4; long property names may break at capitals.
+  13 pages. submission/ synced.
+
+11.58 Six writing edits agreed between the two sessions, 3 November 2026.
+  No new score. The Zhang test file was not opened.
+  1. Degraded drop: 25,805 / 169,676 = 15.2%; cardiac is 89.1% of publish
+     volume; with cardiac absent all block about 10.9% would remain; the
+     rest is traffic before the kick. No threshold added.
+  2. H1 baseline: the token bucket is computed from the logs; stock
+     Mosquitto 2.0.22 has no per-client publish rate limit.
+  3. First evidence event: on the confirmation window, typical cardiac
+     clients 0-9 had 1 evidence event and 0 transitions, dispenser and
+     air 0 (run10d-h5.txt); restricting on the first event would have
+     marked that one identity. Not extended to degraded.
+  4. Model boundary paragraph: no clock, so no expiry; no catch-up
+     budget, slack of 2, netem, or harness. 14,655,488 unchanged.
+  5. ABAC attribute table with three effects (message, evidence, can make
+     suspect). Wrong QoS and cycle order are listed as evidence also
+     during catch-up, and gap and cycle accountant as evidence outside
+     catch-up, as contain.c does; the proposed single row would have
+     put QoS and order under the catch-up exemption.
+  6. Colombo: their emergency policies grant extra access; this paper
+     reads no payload, never removes the floor, and denies command reads
+     once suspect. Their trigger has no threat model (restored from
+     related-work-section.txt).
+  Not in this pass: the Zhang w1/w2 check, which needs its own dated
+  section, an adapter, and refitted bounds first.
+  Correction, 3 November 2026: a floor-prefix topic outside the device's
+  list is delivered and is evidence (contain.c envelope_observe returns
+  after evidence; on_acl does not deny it). Table 2 row, Figure 2 box and
+  caption corrected; Figure 2 now states it covers floor-prefix topics.
+  Open, not edited: the evaluation broker loads no acl_file (mosquitto.conf,
+  broker_ctl.py), so "actuation and disclosure closed by the ACL, 0/h" is
+  a property of the assumed per-device topic ACL, not of the measured
+  broker. Wording to be decided by the operator.
+
+11.59 Topic ACL wording and code link, 3 November 2026. No new score.
+  The four sentences agreed between the sessions are in: section 6.3
+  (actuation and disclosure at 0/h under the per-device topic ACL the
+  policy specifies; Mosquitto enforces it only with an acl_file; the
+  evaluation broker loaded none, so the row is a policy property),
+  Table 6 caption, the deployment sentence, and one line in section 9.
+  The frozen 0/h rows are unchanged. A later acl_file run needs its own
+  dated section and is not written back into them.
+  Data availability now cites https://github.com/Dsoheib/ABAC_Envelope
+  (private until the supervisor approves); raw logs stay on request.
+
+11.60 PUSH folder for the code repository, 3 November 2026. No new score.
+  Papier_RBAC/PUSH/ holds the reproducibility set for
+  github.com/Dsoheib/ABAC_Envelope: capture code taken from the run10d
+  snapshot (the Mac copies of client.py, logger.py and clinical.py had
+  changed after the run and do not match 11.14b), frozen scorers, the
+  bounded and unbounded plugin sources, the TLA+ model with TLC logs and
+  jar, score files, testbed summaries, this plan, and the manuscript.
+  verify_frozen.py: 28 of 28 files match their recorded hashes.
+  MANIFEST.sha256 lists every file. Excluded: the generated passwords
+  file, eval/mosquitto.conf (absolute paths), raw logs (on request).
+  make_elsevier.py now resolves paths relative to itself.
+
+11.61 H8 floor-refusal run, written before the run, 3 November 2026.
+  No change to contain.c, and no rescore of H1, H2 or H5.
+  H8 is the count in section 11.7. One refusal refutes. There is no
+  partial result. A refusal is an ACL DENY line, or an MQTT reason code
+  of 0x80 or higher. A missing ack with no DENY line is loss, not a
+  refusal. Publishes the client never sent are not counted.
+  First script, hash 5a9555ed688abaff5c3a6c9ad9ea2d59c44cfa9523fea1fc7fe4b30d993ccdd0,
+  was not run. It paused and closed the socket, and it connected with
+  keepalive 600 s. Second script, hash
+  050feaa658b2bbaf1b21da7b16e56605604ee655d6107e528dfcec314ddc4a00, was
+  not run either. It did use a real outage and keepalive 30 s, but it
+  opened the new connection only after the 70 s blackout. The broker
+  drops a silent connection at 1.5 times the keepalive, so that
+  connection was already gone and a late publish could not reach
+  on_acl. Third script, hash
+  5d2c5aa30a4ff047505450d88f61378ff7ea9eda6a411f938aeca783b3ca3f11, was
+  not run either. It required an ack on the old socket after the new
+  CONNACK. Mosquitto 2.0.22 src/handle_connect.c, function
+  connect__on_authorised, does the whole takeover in that one call:
+  the security check has already run (the plugin logs AUTH and points
+  slot->current at the new connection), then do_disconnect closes the
+  old connection, then send__connack. The broker does not return to
+  its poll loop between those steps, so a publish from the old socket
+  cannot be processed after AUTH. That ack cannot arrive. Amended
+  again the same day, still before any H8 data.
+  The capture will is {device}/{index}/will. That topic is outside the
+  floor prefixes, so the will is not a floor write. With clean_start
+  false the broker clears it on takeover and does not publish it.
+  A client's own floor publish is therefore not presented to on_acl
+  from a stale connection on this broker. The run is still the
+  pre-registered count.
+  The run that may be started keeps both outages: netem loss 100
+  percent, on top of the section 11.21 delay, for 20 s and for 70 s.
+  The client publishes into the open socket during both. Keepalive is
+  30 s and clean_start is false, as in client.py. When the 20 s stall
+  ends, the profile is restored, the old socket is not closed, and it
+  keeps publishing while the new connection authenticates and sends
+  four catch-up cycles and one alarm. Publishes on the old socket
+  after that takeover are loss. The 70 s blackout is then applied to
+  the new connection, and a further reconnect sends the catch-up
+  after the session has expired.
+  Rule, fixed before the run. Holds: zero ACL DENY lines and zero
+  reason codes of 0x80 or higher, on every offered floor or alarm
+  publish, and the plugin log contains AUTH id=<client> for the
+  takeover connect. Refuted: any one refusal. The DENY line is
+  printed, including why=. Incomplete: only if that AUTH line is
+  missing. A missing ack with no DENY is loss, not a refusal and not
+  an incomplete run.
+  Offered on the open network, per client, per profile: one vital
+  cycle, four alarms, one isolated alarm. Offered during each outage:
+  cycles at the device interval, and one alarm at the start. Offered
+  through the takeover: further cycles on the old socket, and four
+  cycles plus one alarm on the new socket. After the 70 s expiry: four
+  cycles and one alarm. If that client was escalated, one more cycle
+  and one alarm.
+  Clients: cardiac-20 (QoS 2, interval 2.0 s), dispenser-20 (QoS 1,
+  31.8 s), air-20 (QoS 0, 33.6 s).
+  Broker: the evaluation broker, plugin on, no acl_file. The capture
+  stack is not started.
+  Script bf2dd8a1f2c155e7fcbdb27cf7aa00cce1bebb3d69d6e461d09a4295fa6cd13b
+  was started on the capture PC the same day. The hash matched. Light
+  and typical finished. No ACL DENY line was printed, and every summary
+  had bad_reason=0 and takeover_auth=1:
+  light cardiac-20 offered=176 accepted=31 loss=145
+  light dispenser-20 offered=124 accepted=29 loss=95
+  light air-20 offered=120 accepted=120 loss=0
+  typical cardiac-20 offered=127 accepted=34 loss=93
+  typical dispenser-20 offered=120 accepted=34 loss=86
+  typical air-20 offered=120 accepted=120 loss=0
+  There is no final verdict line. Degraded did not start. The first
+  blackout command was delay 80ms 20ms loss 2% distribution normal
+  loss 100%, and tc rejected it: Illegal duplicate loss argument.
+  That run is not a hold and not a refutation. H8 stays not measured.
+  Air's loss=0 is QoS 0: a successful send has no ack, including
+  during a blackout. It is not a delivery count.
+  Corrected the same day, before the rerun. A blackout keeps the
+  profile's delay and distribution and sets a single loss 100%.
+  Between outages the degraded profile is still loss 2%. The offered
+  set and the verdict rule are unchanged. The rerun is the whole
+  script, all three profiles. The lines above are not combined with it.
+  Script, hashed before the rerun:
+  cc733ee6f9c997eaac3e0b8b560a42cad637293b7f9088286878355641fe1a37  h8_confirm.py
+  Rerun finished the same day. Degraded blackouts ran, which the
+  previous hash cannot do, so this is that script. The PC hash was
+  not printed again. Final line:
+  H8 offered=1036 bad_reason=0 deny=0 loss=480 missed=0 verdict=holds on this offered set
+  No ACL DENY line was in the output. missed=0 means every takeover
+  logged AUTH for that client. Verdict: holds on this offered set.
+  Not a refutation. The plugin was not changed. The seven-day scores
+  were not rewritten.
+  Printed summaries:
+  light cardiac-20 offered=176 accepted=31 loss=145 takeover_auth=1
+  light dispenser-20 offered=65 accepted=29 loss=36 takeover_auth=1
+  light air-20 offered=120 accepted=120 loss=0 takeover_auth=1
+  typical cardiac-20 offered=127 accepted=34 loss=93 takeover_auth=1
+  degraded cardiac-20 offered=127 accepted=34 loss=93 takeover_auth=1
+  degraded dispenser-20 offered=120 accepted=34 loss=86 takeover_auth=1
+  degraded air-20 offered=120 accepted=120 loss=0 takeover_auth=1
+  The typical dispenser-20 and typical air-20 summary lines were not
+  in the paste. The final totals include them, and deny=0 with
+  missed=0 means neither refused and both authenticated.
+  Air loss=0 is QoS 0. A completed send has no ack, including during
+  a blackout, and is not a delivery count.
+  Entered in the paper the same day as a hold on this offered set only.
+
+11.62 Final wording pass, 3 November 2026. No new score.
+  Narrative and informal phrases replaced in the manuscript: "the
+  schedule is ours" (abstract, section 5, section 9 heading), "not a
+  moved goalpost", "and we say so", "it does not rewrite the seven-day
+  scores", "Smoke test", and the development dates in the H7 paragraph
+  (kept here, in 11.28-11.36). A scan of the PDF body finds no
+  placeholder, supervisor or reviewer mention, file name, version label
+  or unresolved reference. 14 pages; submission/ and PUSH/ synced;
+  PUSH verify 29 of 29.

@@ -1,0 +1,20 @@
+{
+  "profile": "typical",
+  "case": "abuse",
+  "plugin": true,
+  "kick": true,
+  "netem": "loopback both directions; paper says so",
+  "clock": "monotonic",
+  "repeats": 1,
+  "count_median": null,
+  "count_max": null,
+  "delay_median_s": null,
+  "delay_max_s": null,
+  "rows": [
+    {
+      "count": null,
+      "delay_s": null,
+      "error": "no ESCALATE"
+    }
+  ]
+}

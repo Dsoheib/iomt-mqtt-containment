@@ -1,0 +1,37 @@
+TLC2 Version 2026.10.24.013619 (rev: 2ef2af8)
+Running breadth-first search Model-Checking with fp 26 and seed 736697718329028382 with 10 workers on 10 cores with 3641MB heap and 64MB offheap memory [pid: 49011] (Mac OS X 26.1 aarch64, Oracle Corporation 21.0.7 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /Users/r/Downloads/antigravity/bridgeguard/Papier_RBAC/envelope-capture/model/Containment.tla
+Parsing file /private/var/folders/mj/b60x1l2j4tlgynq62y5zkf3r0000gn/T/tlc-16043234905689362417/Integers.tla (jar:file:/Users/r/Downloads/antigravity/bridgeguard/Papier_RBAC/envelope-capture/model/tla2tools.jar!/tla2sany/StandardModules/Integers.tla)
+Parsing file /private/var/folders/mj/b60x1l2j4tlgynq62y5zkf3r0000gn/T/tlc-16043234905689362417/_TLCTrace.tla (jar:file:/Users/r/Downloads/antigravity/bridgeguard/Papier_RBAC/envelope-capture/model/tla2tools.jar!/tla2sany/StandardModules/_TLCTrace.tla)
+Parsing file /private/var/folders/mj/b60x1l2j4tlgynq62y5zkf3r0000gn/T/tlc-16043234905689362417/Naturals.tla (jar:file:/Users/r/Downloads/antigravity/bridgeguard/Papier_RBAC/envelope-capture/model/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /private/var/folders/mj/b60x1l2j4tlgynq62y5zkf3r0000gn/T/tlc-16043234905689362417/TLC.tla (jar:file:/Users/r/Downloads/antigravity/bridgeguard/Papier_RBAC/envelope-capture/model/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file /private/var/folders/mj/b60x1l2j4tlgynq62y5zkf3r0000gn/T/tlc-16043234905689362417/TLCExt.tla (jar:file:/Users/r/Downloads/antigravity/bridgeguard/Papier_RBAC/envelope-capture/model/tla2tools.jar!/tla2sany/StandardModules/TLCExt.tla)
+Parsing file /private/var/folders/mj/b60x1l2j4tlgynq62y5zkf3r0000gn/T/tlc-16043234905689362417/Sequences.tla (jar:file:/Users/r/Downloads/antigravity/bridgeguard/Papier_RBAC/envelope-capture/model/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file /private/var/folders/mj/b60x1l2j4tlgynq62y5zkf3r0000gn/T/tlc-16043234905689362417/FiniteSets.tla (jar:file:/Users/r/Downloads/antigravity/bridgeguard/Papier_RBAC/envelope-capture/model/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Semantic processing of module Naturals
+Semantic processing of module Integers
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module TLCExt
+Semantic processing of module _TLCTrace
+Semantic processing of module Containment
+Linting of module TLCExt
+Linting of module _TLCTrace
+Linting of module Containment
+Starting... (2026-10-29 01:37:26)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-10-29 01:37:26.
+Progress(11) at 2026-10-29 01:37:29: 1 808 192 states generated (1 808 192 s/min), 325 507 distinct states found (325 507 ds/min), 200 310 states left on queue.
+Progress(16) at 2026-10-29 01:38:29: 63 438 090 states generated (61 629 898 s/min), 6 590 991 distinct states found (6 265 484 ds/min), 1 960 805 states left on queue.
+Progress(19) at 2026-10-29 01:39:29: 126 068 591 states generated (62 630 501 s/min), 11 159 854 distinct states found (4 568 863 ds/min), 1 780 766 states left on queue.
+Progress(24) at 2026-10-29 01:40:29: 189 686 945 states generated (63 618 354 s/min), 14 604 164 distinct states found (3 444 310 ds/min), 106 012 states left on queue.
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 1.4E-4
+  based on the actual fingerprints:  val = 5.1E-8
+191443585 states generated, 14655488 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 29.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 16 and the 95th percentile is 3).
+Finished in 03min 06s at (2026-10-29 01:40:32)

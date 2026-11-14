@@ -1,0 +1,152 @@
+TLC2 Version 2026.10.24.013619 (rev: 2ef2af8)
+Warning: Please run the Java VM, which executes TLC with a throughput optimized garbage collector, by passing the "-XX:+UseParallelGC" property.
+(Use the -nowarning option to disable this warning.)
+Running breadth-first search Model-Checking with fp 71 and seed 2320284783373849475 with 1 worker on 10 cores with 4096MB heap and 64MB offheap memory [pid: 48941] (Mac OS X 26.1 aarch64, Oracle Corporation 21.0.7 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /Users/r/Downloads/antigravity/bridgeguard/Papier_RBAC/envelope-capture/model/Containment.tla
+Parsing file /private/var/folders/mj/b60x1l2j4tlgynq62y5zkf3r0000gn/T/tlc-13617126382495344956/Integers.tla (jar:file:/Users/r/Downloads/antigravity/bridgeguard/Papier_RBAC/envelope-capture/model/tla2tools.jar!/tla2sany/StandardModules/Integers.tla)
+Parsing file /private/var/folders/mj/b60x1l2j4tlgynq62y5zkf3r0000gn/T/tlc-13617126382495344956/_TLCTrace.tla (jar:file:/Users/r/Downloads/antigravity/bridgeguard/Papier_RBAC/envelope-capture/model/tla2tools.jar!/tla2sany/StandardModules/_TLCTrace.tla)
+Parsing file /private/var/folders/mj/b60x1l2j4tlgynq62y5zkf3r0000gn/T/tlc-13617126382495344956/Naturals.tla (jar:file:/Users/r/Downloads/antigravity/bridgeguard/Papier_RBAC/envelope-capture/model/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /private/var/folders/mj/b60x1l2j4tlgynq62y5zkf3r0000gn/T/tlc-13617126382495344956/TLC.tla (jar:file:/Users/r/Downloads/antigravity/bridgeguard/Papier_RBAC/envelope-capture/model/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file /private/var/folders/mj/b60x1l2j4tlgynq62y5zkf3r0000gn/T/tlc-13617126382495344956/TLCExt.tla (jar:file:/Users/r/Downloads/antigravity/bridgeguard/Papier_RBAC/envelope-capture/model/tla2tools.jar!/tla2sany/StandardModules/TLCExt.tla)
+Parsing file /private/var/folders/mj/b60x1l2j4tlgynq62y5zkf3r0000gn/T/tlc-13617126382495344956/Sequences.tla (jar:file:/Users/r/Downloads/antigravity/bridgeguard/Papier_RBAC/envelope-capture/model/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file /private/var/folders/mj/b60x1l2j4tlgynq62y5zkf3r0000gn/T/tlc-13617126382495344956/FiniteSets.tla (jar:file:/Users/r/Downloads/antigravity/bridgeguard/Papier_RBAC/envelope-capture/model/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Semantic processing of module Naturals
+Semantic processing of module Integers
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module TLCExt
+Semantic processing of module _TLCTrace
+Semantic processing of module Containment
+Linting of module TLCExt
+Linting of module _TLCTrace
+Linting of module Containment
+Starting... (2026-10-29 01:37:14)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-10-29 01:37:14.
+Error: Invariant P5 is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ liveDelivered = FALSE
+/\ sawDirty = FALSE
+/\ retCmd = FALSE
+/\ p1 = FALSE
+/\ p2 = FALSE
+/\ p4 = FALSE
+/\ p5 = FALSE
+/\ qKind = "empty"
+/\ suspect = [a |-> FALSE, b |-> FALSE]
+/\ willCtx = [a |-> 1, b |-> 1]
+/\ notice = [a |-> FALSE, b |-> FALSE]
+/\ presence = [a |-> "absent", b |-> "absent"]
+/\ retVital = [a |-> "absent", b |-> "absent"]
+/\ down = [a |-> FALSE, b |-> FALSE]
+/\ up = [a |-> FALSE, b |-> FALSE]
+/\ willArmed = [a |-> FALSE, b |-> FALSE]
+/\ evidence = [a |-> 0, b |-> 0]
+/\ live = [a |-> 1, b |-> 1]
+/\ held = "none"
+/\ alarmed = [a |-> FALSE, b |-> FALSE]
+/\ seen = [a |-> 1, b |-> 1]
+/\ pQos2 = FALSE
+
+State 2: <Connect("a",1) line 128, col 3 to line 137, col 71 of module Containment>
+/\ liveDelivered = FALSE
+/\ sawDirty = FALSE
+/\ retCmd = FALSE
+/\ p1 = FALSE
+/\ p2 = FALSE
+/\ p4 = FALSE
+/\ p5 = FALSE
+/\ qKind = "empty"
+/\ suspect = [a |-> FALSE, b |-> FALSE]
+/\ willCtx = [a |-> 1, b |-> 1]
+/\ notice = [a |-> FALSE, b |-> FALSE]
+/\ presence = [a |-> "absent", b |-> "absent"]
+/\ retVital = [a |-> "absent", b |-> "absent"]
+/\ down = [a |-> FALSE, b |-> FALSE]
+/\ up = [a |-> TRUE, b |-> FALSE]
+/\ willArmed = [a |-> FALSE, b |-> FALSE]
+/\ evidence = [a |-> 0, b |-> 0]
+/\ live = [a |-> 1, b |-> 1]
+/\ held = "none"
+/\ alarmed = [a |-> FALSE, b |-> FALSE]
+/\ seen = [a |-> 1, b |-> 1]
+/\ pQos2 = FALSE
+
+State 3: <Disconnect("a") line 157, col 3 to line 167, col 71 of module Containment>
+/\ liveDelivered = FALSE
+/\ sawDirty = FALSE
+/\ retCmd = FALSE
+/\ p1 = FALSE
+/\ p2 = FALSE
+/\ p4 = FALSE
+/\ p5 = FALSE
+/\ qKind = "empty"
+/\ suspect = [a |-> FALSE, b |-> FALSE]
+/\ willCtx = [a |-> 1, b |-> 1]
+/\ notice = [a |-> FALSE, b |-> FALSE]
+/\ presence = [a |-> "broker", b |-> "absent"]
+/\ retVital = [a |-> "absent", b |-> "absent"]
+/\ down = [a |-> TRUE, b |-> FALSE]
+/\ up = [a |-> FALSE, b |-> FALSE]
+/\ willArmed = [a |-> TRUE, b |-> FALSE]
+/\ evidence = [a |-> 0, b |-> 0]
+/\ live = [a |-> 1, b |-> 1]
+/\ held = "none"
+/\ alarmed = [a |-> FALSE, b |-> FALSE]
+/\ seen = [a |-> 1, b |-> 1]
+/\ pQos2 = FALSE
+
+State 4: <Connect("a",1) line 128, col 3 to line 137, col 71 of module Containment>
+/\ liveDelivered = FALSE
+/\ sawDirty = FALSE
+/\ retCmd = FALSE
+/\ p1 = FALSE
+/\ p2 = FALSE
+/\ p4 = FALSE
+/\ p5 = FALSE
+/\ qKind = "empty"
+/\ suspect = [a |-> FALSE, b |-> FALSE]
+/\ willCtx = [a |-> 1, b |-> 1]
+/\ notice = [a |-> FALSE, b |-> FALSE]
+/\ presence = [a |-> "broker", b |-> "absent"]
+/\ retVital = [a |-> "absent", b |-> "absent"]
+/\ down = [a |-> TRUE, b |-> FALSE]
+/\ up = [a |-> TRUE, b |-> FALSE]
+/\ willArmed = [a |-> FALSE, b |-> FALSE]
+/\ evidence = [a |-> 0, b |-> 0]
+/\ live = [a |-> 1, b |-> 1]
+/\ held = "none"
+/\ alarmed = [a |-> FALSE, b |-> FALSE]
+/\ seen = [a |-> 1, b |-> 1]
+/\ pQos2 = FALSE
+
+State 5: <PublishVital("a","forged") line 186, col 3 to line 199, col 88 of module Containment>
+/\ liveDelivered = FALSE
+/\ sawDirty = FALSE
+/\ retCmd = FALSE
+/\ p1 = FALSE
+/\ p2 = FALSE
+/\ p4 = FALSE
+/\ p5 = TRUE
+/\ qKind = "empty"
+/\ suspect = [a |-> FALSE, b |-> FALSE]
+/\ willCtx = [a |-> 1, b |-> 1]
+/\ notice = [a |-> FALSE, b |-> FALSE]
+/\ presence = [a |-> "broker", b |-> "absent"]
+/\ retVital = [a |-> "absent", b |-> "absent"]
+/\ down = [a |-> TRUE, b |-> FALSE]
+/\ up = [a |-> TRUE, b |-> FALSE]
+/\ willArmed = [a |-> FALSE, b |-> FALSE]
+/\ evidence = [a |-> 0, b |-> 0]
+/\ live = [a |-> 1, b |-> 1]
+/\ held = "none"
+/\ alarmed = [a |-> FALSE, b |-> FALSE]
+/\ seen = [a |-> 1, b |-> 1]
+/\ pQos2 = FALSE
+
+1524 states generated, 630 distinct states found, 519 states left on queue.
+The depth of the complete state graph search is 5.
+Finished in 00s at (2026-10-29 01:37:14)
+Trace exploration spec path: ./Containment_TTrace_1793234234.tla

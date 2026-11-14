@@ -1,0 +1,259 @@
+x-client: &client
+  build: .
+  restart: "no"
+  cap_add: [NET_ADMIN]
+  env_file: [devices.env]
+
+services:
+  broker-typical:
+    image: eclipse-mosquitto:2.0.22
+    restart: "no"
+    container_name: cap-typical-broker
+    networks: [typical]
+    volumes:
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - typical-data:/mosquitto/data
+      - ./logs/typical:/mosquitto/log
+
+  logger-typical:
+    build: .
+    restart: "no"
+    container_name: cap-typical-logger
+    entrypoint: ["python", "/app/logger.py"]
+    networks: [typical]
+    environment:
+      STACK: typical
+      BROKER: broker-typical
+    volumes:
+      - ./logs/typical:/logs
+      - ./run_start:/run/run_start:ro
+    depends_on: [broker-typical]
+
+  clinical-typical:
+    build: .
+    restart: "no"
+    container_name: cap-typical-clinical
+    entrypoint: ["python", "/app/clinical.py"]
+    env_file: [devices.env]
+    networks: [typical]
+    environment:
+      STACK: typical
+      BROKER: broker-typical
+    volumes:
+      - ./logs/typical:/logs
+      - ./run_start:/run/run_start:ro
+    depends_on: [broker-typical, logger-typical]
+
+  cardiac-typical:
+    <<: *client
+    container_name: cap-typical-cardiac
+    networks: [typical]
+    environment:
+      STACK: typical
+      DEVICE: cardiac
+      BROKER: broker-typical
+      NETEM: delay 30ms 10ms distribution normal
+    volumes:
+      - ./logs/typical:/logs
+      - ./run_start:/run/run_start:ro
+    depends_on: [broker-typical, logger-typical]
+
+  dispenser-typical:
+    <<: *client
+    container_name: cap-typical-dispenser
+    networks: [typical]
+    environment:
+      STACK: typical
+      DEVICE: dispenser
+      BROKER: broker-typical
+      NETEM: delay 30ms 10ms distribution normal
+    volumes:
+      - ./logs/typical:/logs
+      - ./run_start:/run/run_start:ro
+    depends_on: [broker-typical, logger-typical]
+
+  air-typical:
+    <<: *client
+    container_name: cap-typical-air
+    networks: [typical]
+    environment:
+      STACK: typical
+      DEVICE: air
+      BROKER: broker-typical
+      NETEM: delay 30ms 10ms distribution normal
+    volumes:
+      - ./logs/typical:/logs
+      - ./run_start:/run/run_start:ro
+    depends_on: [broker-typical, logger-typical]
+
+  broker-light:
+    image: eclipse-mosquitto:2.0.22
+    restart: "no"
+    container_name: cap-light-broker
+    networks: [light]
+    volumes:
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - light-data:/mosquitto/data
+      - ./logs/light:/mosquitto/log
+
+  logger-light:
+    build: .
+    restart: "no"
+    container_name: cap-light-logger
+    entrypoint: ["python", "/app/logger.py"]
+    networks: [light]
+    environment:
+      STACK: light
+      BROKER: broker-light
+    volumes:
+      - ./logs/light:/logs
+      - ./run_start:/run/run_start:ro
+    depends_on: [broker-light]
+
+  clinical-light:
+    build: .
+    restart: "no"
+    container_name: cap-light-clinical
+    entrypoint: ["python", "/app/clinical.py"]
+    env_file: [devices.env]
+    networks: [light]
+    environment:
+      STACK: light
+      BROKER: broker-light
+    volumes:
+      - ./logs/light:/logs
+      - ./run_start:/run/run_start:ro
+    depends_on: [broker-light, logger-light]
+
+  cardiac-light:
+    <<: *client
+    container_name: cap-light-cardiac
+    networks: [light]
+    environment:
+      STACK: light
+      DEVICE: cardiac
+      BROKER: broker-light
+      NETEM: delay 10ms 5ms distribution normal
+    volumes:
+      - ./logs/light:/logs
+      - ./run_start:/run/run_start:ro
+    depends_on: [broker-light, logger-light]
+
+  dispenser-light:
+    <<: *client
+    container_name: cap-light-dispenser
+    networks: [light]
+    environment:
+      STACK: light
+      DEVICE: dispenser
+      BROKER: broker-light
+      NETEM: delay 10ms 5ms distribution normal
+    volumes:
+      - ./logs/light:/logs
+      - ./run_start:/run/run_start:ro
+    depends_on: [broker-light, logger-light]
+
+  air-light:
+    <<: *client
+    container_name: cap-light-air
+    networks: [light]
+    environment:
+      STACK: light
+      DEVICE: air
+      BROKER: broker-light
+      NETEM: delay 10ms 5ms distribution normal
+    volumes:
+      - ./logs/light:/logs
+      - ./run_start:/run/run_start:ro
+    depends_on: [broker-light, logger-light]
+
+  broker-degraded:
+    image: eclipse-mosquitto:2.0.22
+    restart: "no"
+    container_name: cap-degraded-broker
+    networks: [degraded]
+    volumes:
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - degraded-data:/mosquitto/data
+      - ./logs/degraded:/mosquitto/log
+
+  logger-degraded:
+    build: .
+    restart: "no"
+    container_name: cap-degraded-logger
+    entrypoint: ["python", "/app/logger.py"]
+    networks: [degraded]
+    environment:
+      STACK: degraded
+      BROKER: broker-degraded
+    volumes:
+      - ./logs/degraded:/logs
+      - ./run_start:/run/run_start:ro
+    depends_on: [broker-degraded]
+
+  clinical-degraded:
+    build: .
+    restart: "no"
+    container_name: cap-degraded-clinical
+    entrypoint: ["python", "/app/clinical.py"]
+    env_file: [devices.env]
+    networks: [degraded]
+    environment:
+      STACK: degraded
+      BROKER: broker-degraded
+    volumes:
+      - ./logs/degraded:/logs
+      - ./run_start:/run/run_start:ro
+    depends_on: [broker-degraded, logger-degraded]
+
+  cardiac-degraded:
+    <<: *client
+    container_name: cap-degraded-cardiac
+    networks: [degraded]
+    environment:
+      STACK: degraded
+      DEVICE: cardiac
+      BROKER: broker-degraded
+      NETEM: delay 80ms 20ms distribution normal loss 2%
+    volumes:
+      - ./logs/degraded:/logs
+      - ./run_start:/run/run_start:ro
+    depends_on: [broker-degraded, logger-degraded]
+
+  dispenser-degraded:
+    <<: *client
+    container_name: cap-degraded-dispenser
+    networks: [degraded]
+    environment:
+      STACK: degraded
+      DEVICE: dispenser
+      BROKER: broker-degraded
+      NETEM: delay 80ms 20ms distribution normal loss 2%
+    volumes:
+      - ./logs/degraded:/logs
+      - ./run_start:/run/run_start:ro
+    depends_on: [broker-degraded, logger-degraded]
+
+  air-degraded:
+    <<: *client
+    container_name: cap-degraded-air
+    networks: [degraded]
+    environment:
+      STACK: degraded
+      DEVICE: air
+      BROKER: broker-degraded
+      NETEM: delay 80ms 20ms distribution normal loss 2%
+    volumes:
+      - ./logs/degraded:/logs
+      - ./run_start:/run/run_start:ro
+    depends_on: [broker-degraded, logger-degraded]
+
+networks:
+  typical:
+  light:
+  degraded:
+
+volumes:
+  typical-data:
+  light-data:
+  degraded-data:

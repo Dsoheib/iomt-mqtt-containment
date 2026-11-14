@@ -1,0 +1,17 @@
+{
+  "profile": "light",
+  "netem": "profiles applied on loopback in both directions; the with/without difference is the quantity reported",
+  "clock": "monotonic send_mono + paho on_message",
+  "n_with": 169722,
+  "n_without": 169724,
+  "median_with_s": 0.05016337032429874,
+  "median_without_s": 0.0500486996024847,
+  "p99_with_s": 0.08744281477993356,
+  "p99_without_s": 0.08749750752234829,
+  "delta_median_s": 0.00011467072181403637,
+  "delta_p99_s": -5.469274241473587e-05,
+  "delta_median_bootstrap_95": [
+    -3.0838446852206325e-05,
+    0.00027943093827444143
+  ]
+}

@@ -1,0 +1,138 @@
+# Same hour: no-netem baseline on the three stacks, plus one cardiac client
+# under the typical profile. Not the seven-day run.
+#   docker compose -f docker-compose.yml -f docker-compose.netemoff.yml up -d
+services:
+  cardiac-typical:
+    environment:
+      BLACKOUTS: "0"
+      QDISC: "off"
+  dispenser-typical:
+    environment:
+      BLACKOUTS: "0"
+      QDISC: "off"
+  air-typical:
+    environment:
+      BLACKOUTS: "0"
+      QDISC: "off"
+  cardiac-light:
+    environment:
+      BLACKOUTS: "0"
+      QDISC: "off"
+  dispenser-light:
+    environment:
+      BLACKOUTS: "0"
+      QDISC: "off"
+  air-light:
+    environment:
+      BLACKOUTS: "0"
+      QDISC: "off"
+  cardiac-degraded:
+    environment:
+      BLACKOUTS: "0"
+      QDISC: "off"
+  dispenser-degraded:
+    environment:
+      BLACKOUTS: "0"
+      QDISC: "off"
+  air-degraded:
+    environment:
+      BLACKOUTS: "0"
+      QDISC: "off"
+
+  broker-solo:
+    image: eclipse-mosquitto:2.0.22
+    restart: "no"
+    container_name: cap-solo-broker
+    networks: [solo]
+    volumes:
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - solo-data:/mosquitto/data
+      - ./logs/solo:/mosquitto/log
+
+  logger-solo:
+    build: .
+    restart: "no"
+    container_name: cap-solo-logger
+    entrypoint: ["python", "/app/logger.py"]
+    networks: [solo]
+    environment:
+      STACK: solo
+      BROKER: broker-solo
+    volumes:
+      - ./logs/solo:/logs
+      - ./run_start:/run/run_start:ro
+    depends_on: [broker-solo]
+
+  cardiac-solo:
+    build: .
+    restart: "no"
+    cap_add: [NET_ADMIN]
+    env_file: [devices.env]
+    container_name: cap-solo-cardiac
+    networks: [solo]
+    environment:
+      STACK: solo
+      DEVICE: cardiac
+      BROKER: broker-solo
+      NETEM: delay 30ms 10ms distribution normal
+      BLACKOUTS: "0"
+      QDISC: "on"
+      CLIENTS: "1"
+    volumes:
+      - ./logs/solo:/logs
+      - ./run_start:/run/run_start:ro
+    depends_on: [broker-solo, logger-solo]
+
+  # Control for the solo client: same netem, same hour, own broker, but ten
+  # cardiac clients sharing one container. sharing = shared median - solo median.
+  broker-shared:
+    image: eclipse-mosquitto:2.0.22
+    restart: "no"
+    container_name: cap-shared-broker
+    networks: [shared]
+    volumes:
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - shared-data:/mosquitto/data
+      - ./logs/shared:/mosquitto/log
+
+  logger-shared:
+    build: .
+    restart: "no"
+    container_name: cap-shared-logger
+    entrypoint: ["python", "/app/logger.py"]
+    networks: [shared]
+    environment:
+      STACK: shared
+      BROKER: broker-shared
+    volumes:
+      - ./logs/shared:/logs
+      - ./run_start:/run/run_start:ro
+    depends_on: [broker-shared]
+
+  cardiac-shared:
+    build: .
+    restart: "no"
+    cap_add: [NET_ADMIN]
+    env_file: [devices.env]
+    container_name: cap-shared-cardiac
+    networks: [shared]
+    environment:
+      STACK: shared
+      DEVICE: cardiac
+      BROKER: broker-shared
+      NETEM: delay 30ms 10ms distribution normal
+      BLACKOUTS: "0"
+      QDISC: "on"
+      CLIENTS: "10"
+    volumes:
+      - ./logs/shared:/logs
+      - ./run_start:/run/run_start:ro
+    depends_on: [broker-shared, logger-shared]
+
+networks:
+  solo:
+  shared:
+
+volumes:
+  solo-data:
+  shared-data:

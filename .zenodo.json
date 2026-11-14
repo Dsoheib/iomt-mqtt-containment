@@ -1,0 +1,13 @@
+{
+  "title": "iomt-mqtt-containment: code, model and frozen scores for ABAC-enforced containment of compromised IoMT identities",
+  "upload_type": "software",
+  "description": "Code, TLA+ model, frozen scores and the pre-registered analysis plan for the article 'ABAC-Enforced Containment of Compromised IoMT Identities: Preserving Clinical Traffic over MQTT' (submitted to the Journal of Medical Systems). verify_frozen.py checks 29 frozen files against the SHA-256 hashes recorded in the analysis plan before each result was read. Code: MIT. Data and documents: CC BY 4.0.",
+  "creators": [
+    {"name": "Cherih, Soheib", "orcid": "0009-0006-7045-4958", "affiliation": "Intelligent Systems and Cognitive Computing Laboratory (ISCC), University of Mohamed El Bachir El Ibrahimi, Bordj Bou Arreridj, Algeria"},
+    {"name": "Lyazid, Sabri", "orcid": "0000-0002-9266-567X", "affiliation": "Intelligent Systems and Cognitive Computing Laboratory (ISCC), University of Mohamed El Bachir El Ibrahimi, Bordj Bou Arreridj, Algeria"},
+    {"name": "Kazar, Okba", "orcid": "0000-0003-0522-4954", "affiliation": "College of Computing and Intelligent Systems, University of Kalba, Sharjah, United Arab Emirates"}
+  ],
+  "license": "MIT",
+  "keywords": ["Internet of Medical Things", "MQTT", "attribute-based access control", "medical device security", "containment", "clinical alarms"],
+  "access_right": "open"
+}

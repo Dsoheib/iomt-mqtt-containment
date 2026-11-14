@@ -1,0 +1,60 @@
+% Figure: per-publish decision flow of the containment plugin (contain.c envelope_observe).
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[scaled]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usetikzlibrary{arrows.meta,shapes.geometric,calc}
+\begin{document}
+\begin{tikzpicture}[
+  font=\small,
+  >={Stealth[length=2.1mm]},
+  proc/.style={draw, rounded corners=2pt, align=center, inner sep=3pt, fill=white, text width=40mm},
+  side/.style={draw, rounded corners=2pt, align=center, inner sep=3pt, fill=white, text width=36mm},
+  dec/.style={draw, diamond, aspect=2.6, align=center, inner sep=1pt, fill=gray!8},
+  ev/.style={draw, rounded corners=2pt, align=center, inner sep=3pt, fill=orange!14, text width=34mm},
+  lab/.style={font=\footnotesize\itshape},
+  msg/.style={->, thick},
+  floor/.style={->, thick, draw=blue!70!black},
+  evid/.style={->, thick, draw=orange!85!black},
+  ctrl/.style={->, thick, draw=red!70!black},
+]
+% main column
+\node[proc, text width=50mm] (in) at (0,0) {PUBLISH from an authenticated identity,\\stamped \texttt{trust=broker}, \texttt{source=}\textit{id}};
+\node[dec] (d1) at (0,-1.5) {topic in the\\device's list?};
+\node[proc] (q) at (0,-2.95) {QoS check};
+\node[dec] (d2) at (0,-4.2) {alarm\\topic?};
+\node[proc] (ord) at (0,-5.6) {cycle-order check};
+\node[dec] (d3) at (0,-7.0) {inside catch-up\\budget?};
+\node[proc] (full) at (0,-8.45) {gap bounds,\\cycle accountant};
+\node[proc, fill=blue!8] (del) at (0,-9.85) {\textbf{deliver} the vital\\(floor never refused)};
+
+\draw[msg] (in) -- (d1);
+\draw[msg] (d1) -- node[lab, right] {yes} (q);
+\draw[msg] (q) -- (d2);
+\draw[msg] (d2) -- node[lab, right] {no (vital)} (ord);
+\draw[msg] (ord) -- (d3);
+\draw[msg] (d3) -- node[lab, right] {no} (full);
+\draw[floor] (full) -- (del);
+
+% left column: alarm and catch-up paths
+\node[side, fill=blue!8] (al) at (-4.7,-4.2) {\textbf{alarm allowance}, two episodes\\within: deliver\\exceeded: deliver and flag\\(a flag is not evidence)};
+\node[side] (cu) at (-4.7,-7.0) {gap and cycle rules silent\\for $\lceil \mathrm{outage}/T \rceil + 1$ cycles\\after a reconnect};
+\draw[floor] (d2) -- node[lab, above] {yes} (al);
+\draw[msg] (d3) -- node[lab, above] {yes} (cu);
+\draw[floor] (cu.south) |- (del.west);
+
+% right column: evidence and escalation
+\node[side, fill=blue!8] (deny) at (4.8,-1.5) {\textbf{deliver}, flag\\unknown topic};
+\node[ev] (ev) at (4.8,-5.6) {\textbf{evidence event}\\one per publish, however\\many flags it carries};
+\node[dec, fill=orange!8] (d4) at (4.8,-7.55) {3 events in\\any 600\,s?};
+\node[side, fill=red!8] (sus) at (4.8,-9.85) {\textbf{suspect}: kick live session,\\clear retained commands,\\deny command reads\\until an operator clears it};
+\draw[floor] (d1) -- node[lab, above] {no} (deny);
+\draw[evid] (deny) -- node[lab, right] {evidence} (ev);
+\draw[evid] (q.east) -| node[lab, above, pos=0.3] {mismatch} ($(ev.north west)+(0.45,0)$);
+\draw[evid] (ord.east) -- node[lab, above] {deviation} (ev.west);
+\draw[evid] (full.east) -| node[lab, above, pos=0.3] {deviation} ($(ev.south west)+(0.25,0)$);
+\draw[evid] (ev) -- (d4);
+\draw[ctrl] (d4) -- node[lab, right] {yes} (sus);
+
+\end{tikzpicture}
+\end{document}

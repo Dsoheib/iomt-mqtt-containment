@@ -1,0 +1,30 @@
+# One hour, profiles on, blackouts off. Not the seven-day run.
+#   docker compose -f docker-compose.yml -f docker-compose.quiet.yml up -d
+services:
+  cardiac-typical:
+    environment:
+      BLACKOUTS: "0"
+  dispenser-typical:
+    environment:
+      BLACKOUTS: "0"
+  air-typical:
+    environment:
+      BLACKOUTS: "0"
+  cardiac-light:
+    environment:
+      BLACKOUTS: "0"
+  dispenser-light:
+    environment:
+      BLACKOUTS: "0"
+  air-light:
+    environment:
+      BLACKOUTS: "0"
+  cardiac-degraded:
+    environment:
+      BLACKOUTS: "0"
+  dispenser-degraded:
+    environment:
+      BLACKOUTS: "0"
+  air-degraded:
+    environment:
+      BLACKOUTS: "0"

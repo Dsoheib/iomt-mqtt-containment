@@ -1,0 +1,42 @@
+% Event order of the bound-only abuse run (plan 11.38), cardiac-28, one reconnect.
+% Schematic: order from the plugin log, spacing not to scale.
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing}
+\begin{document}
+\begin{tikzpicture}[
+  font=\footnotesize,
+  >={Stealth[length=2mm]},
+  ev/.style={circle, fill=black, inner sep=1.4pt},
+  evid/.style={circle, fill=orange!80!black, inner sep=2pt},
+  lab/.style={align=center, font=\scriptsize},
+]
+\draw[->, thick] (-1.3,0) -- (12.4,0) node[right, lab] {time};
+% reconnect
+\node[ev] (r) at (-0.5,0) {};
+\node[lab, above=2mm] at (r) {reconnect\\outage 0.052\,s};
+% catch-up budget
+\fill[green!15] (0.8,-0.18) rectangle (4.0,0.18);
+\node[ev] at (1.4,0) {};
+\node[ev] at (2.9,0) {};
+\draw[decorate, decoration={brace, amplitude=4pt, mirror}] (0.8,-0.3) -- (4.0,-0.3)
+  node[midway, below=4pt, lab] {catch-up budget $\lceil 0.052/2 \rceil + 1 = 2$ cycles\\gap and cycle rules silent};
+\node[lab, above=2mm] at (1.4,0) {span cycle};
+\node[lab, above=2mm] at (2.9,0) {fast cycle};
+% evidence
+\node[evid] (e1) at (5.0,0) {};
+\node[evid] (e2) at (6.6,0) {};
+\node[evid] (e3) at (8.2,0) {};
+\node[lab, above=2mm] at (e1) {catch-up ends\\gap below\\$n=1$};
+\node[lab, above=2mm] at (e2) {gap below\\\\$n=2$};
+\node[lab, above=2mm] at (e3) {gap below\\+ cycle\\$n=3$};
+\node[lab, below=3mm] at (e3) {one publish,\\one event};
+% escalate and kick
+\draw[very thick, red!70!black] (9.6,-0.45) -- (9.6,0.45);
+\node[lab, above=1mm, red!70!black] at (9.6,0.45) {\textbf{ESCALATE}\\suspect};
+\draw[very thick, red!70!black] (11.0,-0.45) -- (11.0,0.45);
+\node[lab, above=1mm, red!70!black] at (11.0,0.45) {\textbf{KICK}\\session closed};
+\node[lab, below=2mm] at (10.3,-0.45) {floor publishes\\still delivered};
+\end{tikzpicture}
+\end{document}

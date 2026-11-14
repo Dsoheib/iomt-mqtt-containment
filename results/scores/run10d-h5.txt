@@ -1,0 +1,50 @@
+confirmation window
+archive run10d-20261019
+origin 299276.152731
+window [604800, 864000) excluding [657105, 664538)
+rule k=3 within 600 s. Alarms and silence do not count.
+typical clients 0-9, all three types, decide. Clients 7-9 are reported.
+decides: typical clients 0-9, 0 / 87.4191 device-days = 0.000000e+00; 95% upper 0.034269 per device-day (rule of three); rule of three 0.034269, holds
+typical cardiac (in the deciding pool)
+  clients 0-9 0 / 29.1397 device-days = 0.000000e+00; 95% upper 0.102806 per device-day (rule of three); rule of three 0.102806 between
+  clients 0-9 evidence events 1
+  clients 7-9 0 / 8.7419 device-days = 0.000000e+00; 95% upper 0.342686 per device-day (rule of three); rule of three 0.342686 between reported, not the decision
+typical dispenser (in the deciding pool)
+  clients 0-9 0 / 29.1397 device-days = 0.000000e+00; 95% upper 0.102806 per device-day (rule of three); rule of three 0.102806 between
+  clients 0-9 evidence events 0
+  clients 7-9 0 / 8.7419 device-days = 0.000000e+00; 95% upper 0.342686 per device-day (rule of three); rule of three 0.342686 between reported, not the decision
+typical air (in the deciding pool)
+  clients 0-9 0 / 29.1397 device-days = 0.000000e+00; 95% upper 0.102806 per device-day (rule of three); rule of three 0.102806 between
+  clients 0-9 evidence events 0
+  clients 7-9 0 / 8.7419 device-days = 0.000000e+00; 95% upper 0.342686 per device-day (rule of three); rule of three 0.342686 between reported, not the decision
+light cardiac (reported)
+  clients 0-9 0 / 29.1397 device-days = 0.000000e+00; 95% upper 0.102806 per device-day (rule of three); rule of three 0.102806 between
+  clients 0-9 evidence events 0
+  clients 7-9 0 / 8.7419 device-days = 0.000000e+00; 95% upper 0.342686 per device-day (rule of three); rule of three 0.342686 between reported, not the decision
+light dispenser (reported)
+  clients 0-9 0 / 29.1397 device-days = 0.000000e+00; 95% upper 0.102806 per device-day (rule of three); rule of three 0.102806 between
+  clients 0-9 evidence events 0
+  clients 7-9 0 / 8.7419 device-days = 0.000000e+00; 95% upper 0.342686 per device-day (rule of three); rule of three 0.342686 between reported, not the decision
+light air (reported)
+  clients 0-9 0 / 29.1397 device-days = 0.000000e+00; 95% upper 0.102806 per device-day (rule of three); rule of three 0.102806 between
+  clients 0-9 evidence events 0
+  clients 7-9 0 / 8.7419 device-days = 0.000000e+00; 95% upper 0.342686 per device-day (rule of three); rule of three 0.342686 between reported, not the decision
+degraded cardiac (reported)
+  clients 0-9 10 / 29.1397 device-days = 3.431744e-01; 95% upper 0.582100 per device-day (Poisson 95% upper); rule of three 0.102806 refuted
+  clients 0-9 evidence events 49313
+  clients 7-9 3 / 8.7419 device-days = 3.431744e-01; 95% upper 0.886952 per device-day (Poisson 95% upper); rule of three 0.342686 refuted reported, not the decision
+degraded dispenser (reported)
+  clients 0-9 0 / 29.1397 device-days = 0.000000e+00; 95% upper 0.102806 per device-day (rule of three); rule of three 0.102806 between
+  clients 0-9 evidence events 0
+  clients 7-9 0 / 8.7419 device-days = 0.000000e+00; 95% upper 0.342686 per device-day (rule of three); rule of three 0.342686 between reported, not the decision
+degraded air (reported)
+  clients 0-9 0 / 29.1397 device-days = 0.000000e+00; 95% upper 0.102806 per device-day (rule of three); rule of three 0.102806 between
+  clients 0-9 evidence events 0
+  clients 7-9 0 / 8.7419 device-days = 0.000000e+00; 95% upper 0.342686 per device-day (rule of three); rule of three 0.342686 between reported, not the decision
+seven-day window, already seen, does not decide
+  cardiac clients 0-9 0 / 70.0000 device-days = 0.000000e+00; 95% upper 0.042796 per device-day (rule of three); rule of three 0.042796 holds
+  cardiac clients 7-9 0 / 21.0000 device-days = 0.000000e+00; 95% upper 0.142654 per device-day (rule of three); rule of three 0.142654 reported, not the decision
+  dispenser clients 0-9 0 / 70.0000 device-days = 0.000000e+00; 95% upper 0.042796 per device-day (rule of three); rule of three 0.042796 holds
+  dispenser clients 7-9 0 / 21.0000 device-days = 0.000000e+00; 95% upper 0.142654 per device-day (rule of three); rule of three 0.142654 reported, not the decision
+  air clients 0-9 0 / 70.0000 device-days = 0.000000e+00; 95% upper 0.042796 per device-day (rule of three); rule of three 0.042796 holds
+  air clients 7-9 0 / 21.0000 device-days = 0.000000e+00; 95% upper 0.142654 per device-day (rule of three); rule of three 0.142654 reported, not the decision

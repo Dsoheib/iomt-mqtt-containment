@@ -1,0 +1,27 @@
+{
+  "profile": "typical",
+  "case": "offline",
+  "plugin": false,
+  "kick": false,
+  "netem": "loopback both directions; paper says so",
+  "clock": "monotonic",
+  "repeats": 1,
+  "count_median": 20,
+  "count_max": 20,
+  "delay_median_s": 0.05329339997842908,
+  "delay_max_s": 0.05329339997842908,
+  "rows": [
+    {
+      "count": 20,
+      "delay_s": 0.05329339997842908,
+      "t0_mono": 1543744.767045355,
+      "pending_at_release": 0,
+      "pending_before_t0": null,
+      "plugin": false,
+      "kick": false,
+      "kick_line": null,
+      "will_seen": null,
+      "reconnect_extra": null
+    }
+  ]
+}

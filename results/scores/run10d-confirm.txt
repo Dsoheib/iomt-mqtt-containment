@@ -1,0 +1,66 @@
+confirmation window
+archive run10d-20261019
+origin 299276.152731
+window [604800, 864000) excluding [657105, 664538)
+clients 7-9 decide. clients 0-6 are reported and do not decide.
+cardiac
+  C1 held-out flags: 14 / 1132997 = 1.235661e-05
+  C1 excess-vital capacity: 4.0000/h (ratio 0.289249, baseline 13.8289/h)
+  C1 silence notices during declared stalls: 0
+  C1 silence notices outside stalls: 0
+  C1 time until a silent device is noticed: never
+  C1' held-out flags: 1 / 1132997 = 8.826149e-07
+  C1' excess-vital capacity: 1.3640/h (ratio 0.098635, baseline 13.8289/h)
+  C1' stretches 31, admitted per topic 124745, slack 2
+  C1' silence notices during declared stalls: 30
+  C1' silence notices outside stalls: 0
+  C1' time until a silent device is noticed: 2.359 s
+  C1' flag reasons: order 1
+  C1' alarm episodes, two decides:
+    1 flags 13 capacity 8.5000/h
+    2 flags 0 capacity 16.5000/h
+    3 flags 0 capacity 24.5000/h
+    4 flags 0 capacity 32.5000/h
+  verdict: better
+  clients 0-6 C1 flags 31 / 2643681
+  clients 0-6 C1' flags 10 / 2643681
+dispenser
+  C1 held-out flags: 4 / 71269 = 5.612538e-05
+  C1 excess-vital capacity: 4.0000/h (ratio 0.276459, baseline 14.4687/h)
+  C1 silence notices during declared stalls: 0
+  C1 silence notices outside stalls: 0
+  C1 time until a silent device is noticed: never
+  C1' held-out flags: 0 / 71269 = 0.000000e+00
+  C1' excess-vital capacity: 1.8351/h (ratio 0.126833, baseline 14.4687/h)
+  C1' stretches 31, admitted per topic 7886, slack 2
+  C1' silence notices during declared stalls: 22
+  C1' silence notices outside stalls: 0
+  C1' time until a silent device is noticed: 35.061 s
+  C1' alarm episodes, two decides:
+    1 flags 4 capacity 4.2500/h
+    2 flags 0 capacity 8.2500/h
+    3 flags 0 capacity 12.2500/h
+    4 flags 0 capacity 16.2500/h
+  verdict: better
+  clients 0-6 C1 flags 0 / 166281
+  clients 0-6 C1' flags 0 / 166281
+air
+  C1 held-out flags: 0 / 67387 = 0.000000e+00
+  C1 excess-vital capacity: 4.0000/h (ratio 0.248886, baseline 16.0716/h)
+  C1 silence notices during declared stalls: 0
+  C1 silence notices outside stalls: 0
+  C1 time until a silent device is noticed: never
+  C1' held-out flags: 0 / 67387 = 0.000000e+00
+  C1' excess-vital capacity: 1.9735/h (ratio 0.122794, baseline 16.0716/h)
+  C1' stretches 31, admitted per topic 7469, slack 2
+  C1' silence notices during declared stalls: 23
+  C1' silence notices outside stalls: 0
+  C1' time until a silent device is noticed: 37.021 s
+  C1' alarm episodes, two decides:
+    1 flags 0 capacity 4.2500/h
+    2 flags 0 capacity 8.2500/h
+    3 flags 0 capacity 12.2500/h
+    4 flags 0 capacity 16.2500/h
+  verdict: better
+  clients 0-6 C1 flags 0 / 157233
+  clients 0-6 C1' flags 0 / 157233
