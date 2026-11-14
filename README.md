@@ -4,7 +4,6 @@ Code, formal model, frozen scores and the pre-registered analysis plan for
 
 > S. Cherih, S. Lyazid, O. Kazar. *ABAC-Enforced Containment of
 > Compromised IoMT Identities: Preserving Clinical Traffic over MQTT.*
-> Submitted to the Journal of Medical Systems.
 
 A compromised medical device keeps its credentials. This work bounds what
 such an MQTT machine identity can still do. Its vital and alarm topics,
